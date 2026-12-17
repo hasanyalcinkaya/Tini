@@ -1,0 +1,94 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/brand/tini-logo-white.svg">
+    <img src="design/brand/tini-logo.svg" alt="Tini" height="44">
+  </picture>
+</p>
+
+**Hear it. Keep it.** Tini is a tiny desktop companion for Spotify, for Windows and macOS. It's free and open source.
+
+A song you like comes on in a mix. Press one shortcut and Tini saves it to a playlist, without leaving what you're doing.
+
+## Features
+
+- **One shortcut, anywhere.** `Ctrl+Alt+S` on Windows, `⌃⌥S` on Mac, saves the song that's playing, even from a game or a full-screen video. You can change it.
+- **Your choice of playlist.** A private **Tini Picks** playlist that Tini creates for you, **Liked Songs**, or one of your own playlists. A song that's already there isn't added twice.
+- **Works with any Spotify device.** Tini follows your Spotify account, so it also sees what's playing on your phone, a speaker or the TV.
+- **Now playing card.** When a new song starts by itself, a small card with the cover, title and artist appears in the corner for a few seconds, with its own **Save** button. When you change the song yourself, it stays hidden.
+- **Saved confirmation.** A small pill at the bottom of the screen says where the song went, or why it couldn't be saved.
+- **History.** The songs you saved with Tini, newest first. Click one to open it in Spotify.
+- **Mini player.** A slim always-on-top bar with previous, play/pause, next and save.
+- **Lives in the tray** (the menu bar on Mac). Closing the window doesn't quit Tini, and it can start when you log in.
+
+## Download
+
+Get the latest version from the [Releases](../../releases) page: the `.exe` installer for Windows, the `.dmg` for Mac (Apple Silicon and Intel).
+
+Tini isn't code-signed yet, so the first time you open it:
+
+- **Windows:** SmartScreen shows a warning. Choose **More info**, then **Run anyway**.
+- **macOS:** macOS says it can't check the app. Open **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
+
+## Connecting Spotify
+
+Spotify only lets an app in Development Mode be used by a handful of accounts that its owner adds by hand. So each person connects Tini through a free Spotify app of their own, once. Tini walks you through it in its **How to** tab:
+
+1. **Create an app** on the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), signed in with a **Spotify Premium** account. Name and description can be anything; tick **Web API**.
+2. **Add the Redirect URI** `http://127.0.0.1:43821/callback` to the app.
+3. **Add yourself under User Management** in the app's Settings: your name and the e-mail of your Spotify account. Spotify asks for this even for the app's owner.
+4. **Paste the app's Client ID** into Tini and press **Connect**.
+
+Tini signs in with OAuth (PKCE), so it never needs the app's client secret. Your sign-in stays on your computer.
+
+## Development
+
+You need [Node.js](https://nodejs.org) 22+, [Rust](https://rustup.rs), and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
+
+```bash
+npm install
+npm run tauri dev
+```
+
+To build an installer for the machine you're on:
+
+```bash
+npm run tauri build
+```
+
+Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.0` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
+
+### Project layout
+
+```
+index.html   main window           hud.html     save confirmation
+mini.html    mini player           toast.html   now-playing card
+src/                               window scripts and styles (TypeScript, no framework)
+src-tauri/src/
+  service.rs      MusicService trait: the interface every music service implements
+  spotify.rs      Spotify sign-in and Web API
+  state.rs        app state, following playback, saving the current song
+  media_watch.rs  instant song-change signals from the system
+  windows.rs      window creation and placement
+  history.rs      the songs saved with Tini
+  config.rs       settings (saved as JSON in the app's config folder)
+  lib.rs          commands, tray menu, global shortcut, startup
+```
+
+### Adding another service
+
+Implement `MusicService` (`src-tauri/src/service.rs`) in a new module, such as `apple_music.rs`, and return it from `AppState::service()`. The windows, shortcut and card only talk to that trait.
+
+## Roadmap
+
+- YouTube Music and Apple Music.
+- More than one shortcut, each saving to a different playlist.
+- Keep the sign-in in the system keychain.
+- Code signing on both platforms.
+
+## Support
+
+Tini is free. If it saves you a song now and then, you can [support it on GitHub Sponsors](https://github.com/sponsors/hasanyalcinkaya).
+
+## License
+
+[MIT](LICENSE)

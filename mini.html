@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tini</title>
+  </head>
+  <body>
+    <div class="card" data-tauri-drag-region>
+      <div id="cover" class="cover placeholder"></div>
+      <div class="meta" data-tauri-drag-region>
+        <div id="title" class="title ellipsis">Tini</div>
+        <div id="artist" class="artist ellipsis" data-tauri-drag-region>Nothing playing</div>
+      </div>
+      <button id="prev" class="icon-btn ctl" aria-label="Previous"></button>
+      <button id="toggle" class="icon-btn ctl" aria-label="Play or pause"></button>
+      <button id="next" class="icon-btn ctl" aria-label="Next"></button>
+      <button id="add" class="icon-btn add" aria-label="Save this song"></button>
+      <button id="close" class="icon-btn close" aria-label="Hide mini player"></button>
+      <div id="bar" class="bar"></div>
+    </div>
+    <div id="err" class="err" role="status"></div>
+    <script type="module" src="/src/mini.ts"></script>
+  </body>
+</html>

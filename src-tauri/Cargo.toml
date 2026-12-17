@@ -1,0 +1,51 @@
+[package]
+name = "tini"
+version = "0.3.0"
+description = "Save the song you're hearing with one shortcut"
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "tini_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "http2"] }
+tokio = { version = "1", features = ["sync", "time", "macros"] }
+async-trait = "0.1"
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+url = "2"
+
+[target.'cfg(windows)'.dependencies]
+# Same version Tauri uses, so it isn't compiled twice.
+windows = { version = "0.62", features = ["Foundation", "Media_Control", "System", "Win32_System_Registry"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+# The frosted background of the main window: Mica on Windows 11, vibrancy on macOS.
+window-vibrancy = "0.8"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Same versions Tauri uses.
+block2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSDistributedNotificationCenter", "NSNotification", "NSOperation", "NSString", "NSURL"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWorkspace"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

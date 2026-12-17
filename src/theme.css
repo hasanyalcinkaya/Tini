@@ -1,0 +1,97 @@
+/* Tini's look, shared by every window: dark surfaces, Tini purple.
+   --accent (#6003BE, the brand colour) is for fills, with white on top.
+   On the dark surfaces it's too dark for text or thin lines, so those use
+   --accent-light, the same hue lightened. */
+:root {
+  --surface: #1e1e24;
+  --surface-2: #26262d;
+  --control: #2c2c33;
+  --control-hover: #35353d;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --hover: rgba(255, 255, 255, 0.06);
+  --selected: rgba(255, 255, 255, 0.09);
+  --text: #ececf1;
+  --muted: #a3a3ad;
+  --faint: #8d8d97;
+  --accent: #6003be;
+  --accent-hover: #7318d6;
+  --accent-light: #b081df;
+  --on-accent: #ffffff;
+  --ok: #6ee7a0;
+  --warn: #ffc46b;
+  --err: #ff8f86;
+  --radius: 12px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+  font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+
+/* A frameless window: the page draws the rounded surface itself, unless the
+   system gives it a frosted (Mica) one, in which case html gets .glass. */
+.frame {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+html.glass .frame { background: rgba(24, 24, 30, 0.55); border: 0; border-radius: 0; }
+/* macOS draws the rounded corners of its frosted background, but not the edge. */
+html.glass.mac .frame { border-radius: var(--radius); border: 1px solid var(--line-strong); }
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--control);
+  color: #c4c4cc;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+}
+.keys-row { display: inline-flex; gap: 4px; }
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+.icon-btn svg { width: 16px; height: 16px; }
+.cover {
+  flex: none;
+  object-fit: cover;
+  background: var(--control);
+  border-radius: 6px;
+}
+.cover.placeholder { display: grid; place-items: center; color: var(--on-accent); background: var(--accent); }
+.cover.placeholder svg { width: 45%; height: 45%; }
+.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

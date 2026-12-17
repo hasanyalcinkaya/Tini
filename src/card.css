@@ -1,0 +1,25 @@
+/* The floating surface shared by the now-playing card and the mini player.
+   No shadow: on a transparent window it shows as a grey haze around it. */
+.card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  background: rgba(30, 30, 36, 0.97);
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+}
+.close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.close svg { width: 11px; height: 11px; }
+.card:hover .close { opacity: 1; }
+.bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }
+.link { cursor: pointer; }
+.link:hover { text-decoration: underline; }

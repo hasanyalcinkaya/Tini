@@ -1,0 +1,21 @@
+.hud-root { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  height: 36px;
+  padding: 0 16px 0 12px;
+  border-radius: 99px;
+  background: rgba(36, 36, 42, 0.97);
+  border: 1px solid var(--line-strong);
+  font-weight: 500;
+  animation: rise 0.18s ease-out;
+}
+.pill svg { flex: none; width: 16px; height: 16px; }
+.pill.added svg { color: var(--ok); }
+.pill.exists svg { color: var(--warn); }
+.pill.error svg { color: var(--err); }
+.pill.leave { animation: sink 0.18s ease-in forwards; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+@keyframes sink { to { transform: translateY(6px); opacity: 0; } }

@@ -1,0 +1,33 @@
+.card { inset: 8px; gap: 2px; padding: 0 6px; border-radius: 12px; }
+.card .cover { width: 32px; height: 32px; border-radius: 6px; margin-right: 8px; }
+.meta { flex: 1; min-width: 0; margin-right: 4px; }
+.title { font-size: 12px; font-weight: 600; cursor: pointer; }
+.artist { font-size: 11px; color: var(--muted); }
+.artist.is-error { color: var(--err); }
+.ctl { width: 28px; height: 28px; color: #c9c9d1; }
+.ctl svg { width: 14px; height: 14px; }
+.add { width: 28px; height: 28px; margin-left: 4px; background: var(--accent); color: var(--on-accent); }
+.add:hover { background: var(--accent-hover); color: var(--on-accent); }
+.add svg { width: 16px; height: 16px; stroke-width: 3; }
+.icon-btn:disabled { opacity: 0.35; pointer-events: none; }
+/* Over the corner, so it doesn't take room from the title. */
+.close { top: 2px; right: auto; left: 2px; width: 16px; height: 16px; background: var(--control); border-radius: 50%; }
+.close svg { width: 9px; height: 9px; }
+.err {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #4a1d1a;
+  color: #ffd9d6;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.err.show { opacity: 1; }

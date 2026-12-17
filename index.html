@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tini</title>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="titlebar" data-tauri-drag-region>
+        <span id="brand" class="brand" data-tauri-drag-region></span>
+        <span class="spacer" data-tauri-drag-region></span>
+        <button id="minimize" class="icon-btn" aria-label="Minimize"></button>
+        <button id="close" class="icon-btn" aria-label="Close"></button>
+      </header>
+      <nav id="tabs" class="tabs" role="tablist" data-tauri-drag-region></nav>
+      <main id="app" class="content"></main>
+    </div>
+    <script type="module" src="/src/settings.ts"></script>
+  </body>
+</html>
