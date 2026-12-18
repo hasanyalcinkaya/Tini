@@ -2,6 +2,11 @@
 
 What changed in each version of Tini, newest first.
 
+## 0.3.3
+
+- **About** has **Support** and **Updates** side by side, each with its own button.
+- The release page starts with the two downloads you need: the Windows installer and the Mac app. The Windows `.msi` is gone; use the `.exe` installer.
+
 ## 0.3.2
 
 - Tini updates itself. It looks for a new version when it starts and once a day, downloads it in the background, and installs it when you choose **Restart to update** in the **About** tab. You can also press **Check for updates** there.

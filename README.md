@@ -58,7 +58,7 @@ To build an installer for the machine you're on:
 npm run tauri build
 ```
 
-Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.2` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
+Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.3` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
 
 Updates are signed. The release build needs the signing key in the repository secret `TAURI_SIGNING_PRIVATE_KEY`; the matching public key is in `src-tauri/tauri.conf.json`. To build an installer yourself without the key, set `"createUpdaterArtifacts": false` in that file.
 

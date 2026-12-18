@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Tini",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "identifier": "app.tini.player",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -18,7 +18,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi", "dmg", "app"],
+    "targets": ["nsis", "dmg", "app"],
     "category": "Music",
     "shortDescription": "Save the song you're hearing with one shortcut",
     "icon": [
