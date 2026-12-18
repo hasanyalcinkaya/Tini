@@ -9,14 +9,15 @@ interface ToastPayload {
   track: Track;
   seconds: number;
   hotkey: string;
+  from_left: boolean;
 }
 
 const root = document.getElementById("root")!;
 let os = "windows";
 api.state().then((s) => (os = s.os)).catch(() => {});
 
-function render({ track: t, seconds, hotkey }: ToastPayload) {
-  const card = el("div", { class: "card enter" });
+function render({ track: t, seconds, hotkey, from_left }: ToastPayload) {
+  const card = el("div", { class: from_left ? "card enter left" : "card enter" });
   const cover = t.cover_url
     ? el("img", { class: "cover", src: t.cover_url, alt: "" })
     : el("div", { class: "cover placeholder", innerHTML: icons.note });

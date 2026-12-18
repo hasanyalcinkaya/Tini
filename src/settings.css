@@ -10,6 +10,10 @@
 /* The logo is 290 × 82: 18 px high keeps it in step with the 13 px text. */
 .brand svg { height: 18px; width: auto; pointer-events: none; }
 .spacer { flex: 1; align-self: stretch; }
+/* macOS: its own window buttons sit at the left, so the logo moves past them
+   and Tini's buttons go. */
+html.mac .titlebar { padding-left: 84px; }
+html.mac #minimize, html.mac #close { display: none; }
 #close:hover { background: #c42b1c; color: #fff; }
 
 .tabs {
@@ -229,3 +233,14 @@ code.uri.small { padding: 3px 8px; font-size: 11.5px; }
 .about .source { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; transition: color 0.15s, border-color 0.15s, background 0.15s; }
 .about .source:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.22); background: var(--hover); }
 .about .source svg { width: 14px; height: 14px; }
+
+/* Card position: a small screen with a spot in each corner. */
+.corners { position: relative; flex: none; width: 76px; height: 48px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--control); }
+.corner { position: absolute; width: 22px; height: 12px; padding: 0; border: 1px dashed var(--line-strong); border-radius: 3px; background: transparent; cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.12s ease-out; }
+.corner:hover { border-color: var(--accent-light); }
+.corner:active { transform: scale(0.9); }
+.corner.on { border: 0; background: var(--accent); }
+.corner.top_left { top: 4px; left: 4px; }
+.corner.top_right { top: 4px; right: 4px; }
+.corner.bottom_left { bottom: 4px; left: 4px; }
+.corner.bottom_right { bottom: 4px; right: 4px; }

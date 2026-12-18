@@ -6,6 +6,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
+  type Corner,
   api,
   artists,
   el,
@@ -350,8 +351,28 @@ function serviceCard(service: ServiceInfo) {
           el("div", { class: "inline" }, targetSelect(service), refreshButton()),
         )
       : null,
+    ...(connected && isSpotify && (snap.settings.targets[service.id]?.kind ?? "tini_playlist") === "tini_playlist" ? tiniPicksRows() : []),
     isSpotify && !needsSetup ? clientIdRow() : null,
   );
+}
+
+let tiniPicksError = "";
+
+/** Settings for Tini's own playlist, shown while songs go there. */
+function tiniPicksRows() {
+  const visible = toggle("Show Tini Picks on my profile", snap.settings.tini_playlist_public, async (v) => {
+    tiniPicksError = "";
+    try {
+      snap.settings = await api.setTiniPublic(v);
+    } catch (e) {
+      tiniPicksError = `Couldn't change Tini Picks: ${e}`;
+    }
+    render();
+  });
+  return [
+    row("Show on my profile", "Makes Tini Picks a public playlist on Spotify.", visible),
+    tiniPicksError ? el("div", { class: "now err" }, tiniPicksError) : null,
+  ];
 }
 
 /** Services that aren't ready yet stay hidden until they are. */
@@ -439,6 +460,32 @@ function shortcutSection() {
   ];
 }
 
+const CORNERS: [Corner, string][] = [
+  ["top_left", "Top left"],
+  ["top_right", "Top right"],
+  ["bottom_left", "Bottom left"],
+  ["bottom_right", "Bottom right"],
+];
+
+/** A small screen with a spot in each corner; the picked one holds the card. */
+function cornerPicker(current: Corner) {
+  const screen = el("div", { class: "corners", role: "radiogroup" });
+  screen.setAttribute("aria-label", "Where the card appears");
+  for (const [corner, label] of CORNERS) {
+    const b = el("button", { class: `corner ${corner}${corner === current ? " on" : ""}`, title: label });
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", String(corner === current));
+    b.setAttribute("aria-label", label);
+    b.onclick = async () => {
+      snap.settings = await api.update({ toast_corner: corner });
+      render();
+      api.previewToast();
+    };
+    screen.append(b);
+  }
+  return screen;
+}
+
 function cardTab() {
   const s = snap.settings;
   const seconds = el("input", { type: "range", min: "2", max: "20", step: "1", value: String(s.toast_seconds) });
@@ -465,6 +512,9 @@ function cardTab() {
             el("div", { class: "row-text" }, el("div", { class: "row-title" }, "Stays for")),
             el("div", { class: "inline" }, seconds, secondsLabel, button("Preview", () => api.previewToast())),
           )
+        : null,
+      s.show_toast
+        ? row("Position", CORNERS.find(([c]) => c === s.toast_corner)?.[1] ?? null, cornerPicker(s.toast_corner), "row sub")
         : null,
     ),
     el("h2", {}, "Mini player"),

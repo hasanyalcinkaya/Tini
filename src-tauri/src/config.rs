@@ -52,6 +52,36 @@ pub enum SaveTarget {
     Playlist { id: String, name: String },
 }
 
+/// The screen corner the now-playing card shows in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Corner {
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
+impl Default for Corner {
+    /// Where the system's own notifications appear.
+    fn default() -> Self {
+        if cfg!(target_os = "macos") {
+            Corner::TopRight
+        } else {
+            Corner::BottomRight
+        }
+    }
+}
+
+impl Corner {
+    pub fn is_left(self) -> bool {
+        matches!(self, Corner::TopLeft | Corner::BottomLeft)
+    }
+    pub fn is_top(self) -> bool {
+        matches!(self, Corner::TopLeft | Corner::TopRight)
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -67,10 +97,16 @@ pub struct Settings {
     pub show_toast: bool,
     pub show_mini: bool,
     pub toast_seconds: u32,
+    pub toast_corner: Corner,
     /// Id of the playlist Tini created, per signed-in user id.
     pub tini_playlist: Option<(String, String)>,
     /// The Client ID of the user's own Spotify app.
     pub spotify_client_id: Option<String>,
+    /// Whether Tini Picks shows on the user's profile.
+    pub tini_playlist_public: bool,
+    /// Tini Picks playlist that already got Tini's cover, so a cover the
+    /// user picks later in Spotify is left alone.
+    pub tini_cover_set: Option<String>,
 }
 
 impl Default for Settings {
@@ -83,8 +119,11 @@ impl Default for Settings {
             show_toast: true,
             show_mini: false,
             toast_seconds: 4,
+            toast_corner: Corner::default(),
             tini_playlist: None,
             spotify_client_id: None,
+            tini_playlist_public: false,
+            tini_cover_set: None,
         }
     }
 }

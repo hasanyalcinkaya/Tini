@@ -12,9 +12,9 @@ A song you like comes on in a mix. Press one shortcut and Tini saves it to a pla
 ## Features
 
 - **One shortcut, anywhere.** `Ctrl+Alt+S` on Windows, `⌃⌥S` on Mac, saves the song that's playing, even from a game or a full-screen video. You can change it.
-- **Your choice of playlist.** A private **Tini Picks** playlist that Tini creates for you, **Liked Songs**, or one of your own playlists. A song that's already there isn't added twice.
+- **Your choice of playlist.** A **Tini Picks** playlist that Tini creates for you, private or on your profile, with Tini's cover, **Liked Songs**, or one of your own playlists. A song that's already there isn't added twice.
 - **Works with any Spotify device.** Tini follows your Spotify account, so it also sees what's playing on your phone, a speaker or the TV.
-- **Now playing card.** When a new song starts by itself, a small card with the cover, title and artist appears in the corner for a few seconds, with its own **Save** button. When you change the song yourself, it stays hidden.
+- **Now playing card.** When a new song starts by itself, a small card with the cover, title and artist appears in the corner of your choice for a few seconds, with its own **Save** button. When you change the song yourself, it stays hidden.
 - **Saved confirmation.** A small pill at the bottom of the screen says where the song went, or why it couldn't be saved.
 - **History.** The songs you saved with Tini, newest first. Click one to open it in Spotify.
 - **Mini player.** A slim always-on-top bar with previous, play/pause, next and save.
@@ -28,6 +28,8 @@ Tini isn't code-signed yet, so the first time you open it:
 
 - **Windows:** SmartScreen shows a warning. Choose **More info**, then **Run anyway**.
 - **macOS:** macOS says it can't check the app. Open **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
+
+Download Tini from the Releases page itself. A copy passed along through a messaging app or AirDrop can be blocked by macOS for good, with no **Open Anyway** button.
 
 ## Connecting Spotify
 
@@ -55,7 +57,7 @@ To build an installer for the machine you're on:
 npm run tauri build
 ```
 
-Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.0` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
+Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.1` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
 
 ### Project layout
 

@@ -6,6 +6,7 @@
 //! - "hud": the small "Saved to …" confirmation at the bottom of the screen
 
 use crate::service::Track;
+use crate::config::Corner;
 use crate::state::AppState;
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -42,7 +43,17 @@ fn frameless<'a>(app: &'a AppHandle, label: &'a str, page: &str, w: f64, h: f64)
 }
 
 pub fn create_windows(app: &AppHandle, show_settings_now: bool, show_mini: bool) -> tauri::Result<()> {
-    let main = frameless(app, "main", "index.html", 680.0, 520.0).center().build()?;
+    let main = frameless(app, "main", "index.html", 680.0, 520.0).center();
+    // macOS: the system's own close, minimize and zoom buttons at the top
+    // left, over Tini's title bar, with the system's corners and shadow.
+    #[cfg(target_os = "macos")]
+    let main = main
+        .decorations(true)
+        .shadow(true)
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true)
+        .traffic_light_position(tauri::LogicalPosition::new(16.0, 17.0));
+    let main = main.build()?;
     GLASS.store(apply_glass(&main), Ordering::Relaxed);
     if show_settings_now {
         show_settings(app);
@@ -85,12 +96,11 @@ fn apply_glass(w: &WebviewWindow) -> bool {
     true
 }
 
-/// Gives the window macOS's frosted background, with rounded corners.
+/// Gives the window macOS's frosted background.
 #[cfg(target_os = "macos")]
 fn apply_glass(w: &WebviewWindow) -> bool {
     use window_vibrancy::{NSVisualEffectMaterial, NSVisualEffectState};
-    window_vibrancy::apply_vibrancy(w, NSVisualEffectMaterial::HudWindow, Some(NSVisualEffectState::Active), Some(12.0))
-        .is_ok()
+    window_vibrancy::apply_vibrancy(w, NSVisualEffectMaterial::HudWindow, Some(NSVisualEffectState::Active), None).is_ok()
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
@@ -117,8 +127,11 @@ pub fn show_settings_tab(app: &AppHandle, tab: &str) {
 pub fn set_mini_visible(app: &AppHandle, visible: bool) {
     let Some(w) = app.get_webview_window("mini") else { return };
     if visible {
-        // First run: park it in the bottom-left corner of the screen.
-        if w.outer_position().map(|p| p.x == 0 && p.y == 0).unwrap_or(true) {
+        // Its size never changes, whatever was saved.
+        let _ = w.set_size(tauri::LogicalSize::new(MINI_W, MINI_H));
+        // First run, or the saved spot is off every screen (a monitor was
+        // unplugged, or it was saved while hidden): the bottom-left corner.
+        if !on_a_screen(&w) {
             if let Ok(Some(m)) = w.primary_monitor() {
                 let wa = m.work_area();
                 let s = m.scale_factor();
@@ -132,6 +145,21 @@ pub fn set_mini_visible(app: &AppHandle, visible: bool) {
     }
 }
 
+/// Whether most of the window lies on one of the screens. A window at 0,0
+/// hasn't been placed yet.
+fn on_a_screen(w: &WebviewWindow) -> bool {
+    let Ok(p) = w.outer_position() else { return false };
+    if p.x == 0 && p.y == 0 {
+        return false;
+    }
+    let Ok(monitors) = w.available_monitors() else { return false };
+    monitors.iter().any(|m| {
+        let (mp, ms, s) = (m.position(), m.size(), m.scale_factor());
+        let (cx, cy) = (p.x + (MINI_W * s / 2.0) as i32, p.y + (MINI_H * s / 2.0) as i32);
+        cx >= mp.x && cy >= mp.y && cx < mp.x + ms.width as i32 && cy < mp.y + ms.height as i32
+    })
+}
+
 // ---------- now-playing card ----------
 
 #[derive(Debug, Clone, Serialize)]
@@ -139,6 +167,8 @@ pub struct ToastPayload {
     pub track: Track,
     pub seconds: u32,
     pub hotkey: String,
+    /// So the card slides in from its own side of the screen.
+    pub from_left: bool,
 }
 
 /// The monitor under the mouse, else the main one.
@@ -149,16 +179,21 @@ fn active_monitor(w: &WebviewWindow) -> Option<tauri::Monitor> {
         .or_else(|| w.primary_monitor().ok().flatten())
 }
 
-/// Bottom-right on Windows, top-right on macOS (where notifications live).
-fn position_toast(w: &WebviewWindow) {
+/// In the corner the user picked, on the screen under the mouse.
+fn position_toast(w: &WebviewWindow, corner: Corner) {
     let Some(m) = active_monitor(w) else { return };
     let wa = m.work_area();
     let s = m.scale_factor();
-    let x = wa.position.x + wa.size.width as i32 - ((TOAST_W + MARGIN) * s) as i32;
-    let y = if cfg!(target_os = "macos") {
-        wa.position.y + (MARGIN * s) as i32
+    let margin = (MARGIN * s) as i32;
+    let x = if corner.is_left() {
+        wa.position.x + margin
     } else {
-        wa.position.y + wa.size.height as i32 - ((TOAST_H + MARGIN) * s) as i32
+        wa.position.x + wa.size.width as i32 - (TOAST_W * s) as i32 - margin
+    };
+    let y = if corner.is_top() {
+        wa.position.y + margin
+    } else {
+        wa.position.y + wa.size.height as i32 - (TOAST_H * s) as i32 - margin
     };
     let _ = w.set_position(PhysicalPosition::new(x, y));
 }
@@ -166,17 +201,18 @@ fn position_toast(w: &WebviewWindow) {
 /// Shows the now-playing card, if the user has it switched on.
 pub fn show_toast(app: &AppHandle, track: Option<Track>) {
     let state = app.state::<AppState>();
-    let (seconds, hotkey) = {
+    let (seconds, hotkey, corner) = {
         let s = state.settings.lock().unwrap();
         if !s.show_toast {
             return;
         }
-        (s.toast_seconds, s.hotkey.clone())
+        (s.toast_seconds, s.hotkey.clone(), s.toast_corner)
     };
     let (Some(track), Some(w)) = (track, app.get_webview_window("toast")) else { return };
     state.toast_held.store(false, Ordering::SeqCst);
-    position_toast(&w);
-    let _ = app.emit_to("toast", "toast", ToastPayload { track, seconds, hotkey });
+    position_toast(&w, corner);
+    let from_left = corner.is_left();
+    let _ = app.emit_to("toast", "toast", ToastPayload { track, seconds, hotkey, from_left });
     let _ = w.show();
     schedule_toast_hide(app, Duration::from_secs(seconds as u64));
 }

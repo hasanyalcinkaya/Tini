@@ -2,6 +2,19 @@
 
 What changed in each version of Tini, newest first.
 
+## 0.3.1
+
+- Choose the screen corner the now-playing card appears in, under **Card → Position**.
+- **Tini Picks** can be shown on your Spotify profile or kept private, with a switch in **General**.
+- **Tini Picks** gets Tini's cover. You can still change it in Spotify; Tini sets it only once. If you connected before this version, connect Spotify once more for the cover to appear.
+- The mini player can be dragged from anywhere except its buttons.
+- The plus button in the mini player is a little bigger and sits centred.
+- The mini player's close button now sits on its top-left corner, so it no longer covers the album art.
+- macOS: the window uses the Mac's own close and minimise buttons, top left.
+- macOS: Tini opens its window when you start it and when you click it in the Dock.
+- macOS: the mini player always comes back on a screen, at its normal size.
+- macOS: the app is signed ad hoc, so it opens with **Open Anyway** instead of being reported as damaged.
+
 ## 0.3.0
 
 The first public version, for Windows and macOS.

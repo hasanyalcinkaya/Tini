@@ -9,7 +9,7 @@ mod windows;
 
 use config::{SaveTarget, ServiceId, Settings};
 use serde::{Deserialize, Serialize};
-use service::{Account, MusicService, NowPlaying, PlaylistInfo};
+use service::{Account, NowPlaying, PlaylistInfo};
 use state::{emit_settings, save_current, AppState};
 use std::sync::Arc;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
@@ -103,6 +103,20 @@ async fn sign_out(app: AppHandle, state: State<'_, AppState>) -> Result<(), Stri
     Ok(())
 }
 
+/// Shows Tini Picks on the user's profile, or hides it. Also used when Tini
+/// makes the playlist later.
+#[tauri::command]
+async fn set_tini_playlist_public(app: AppHandle, state: State<'_, AppState>, public: bool) -> Result<Settings, String> {
+    state.settings.lock().unwrap().tini_playlist_public = public;
+    state.save_settings();
+    emit_settings(&app);
+    let existing = state.settings.lock().unwrap().tini_playlist.clone();
+    if let Some((_, id)) = existing {
+        state.service().set_playlist_public(&id, public).await.map_err(|e| e.to_string())?;
+    }
+    Ok(state.settings.lock().unwrap().clone())
+}
+
 #[tauri::command]
 fn cancel_sign_in(state: State<'_, AppState>) {
     state.spotify.cancel_sign_in();
@@ -154,6 +168,7 @@ struct SettingsPatch {
     show_toast: Option<bool>,
     show_mini: Option<bool>,
     toast_seconds: Option<u32>,
+    toast_corner: Option<config::Corner>,
 }
 
 #[tauri::command]
@@ -179,6 +194,9 @@ fn apply_patch(app: &AppHandle, state: &AppState, patch: SettingsPatch) -> Setti
         }
         if let Some(v) = patch.toast_seconds {
             s.toast_seconds = v.clamp(2, 20);
+        }
+        if let Some(v) = patch.toast_corner {
+            s.toast_corner = v;
         }
         s.clone()
     };
@@ -420,7 +438,6 @@ pub fn run() {
                 }
             }
             spotify.set_client_id(settings.spotify_client_id.clone());
-            let signed_in = spotify.is_signed_in();
             let show_mini = settings.show_mini;
             let hotkey = settings.hotkey.clone();
 
@@ -441,8 +458,9 @@ pub fn run() {
             });
 
             let handle = app.handle().clone();
+            // Opened by hand: show the window. Started at login: stay in the tray.
             let started_hidden = std::env::args().any(|a| a == "--hidden");
-            windows::create_windows(&handle, !signed_in && !started_hidden, show_mini)?;
+            windows::create_windows(&handle, !started_hidden, show_mini)?;
             build_tray(&handle)?;
             if let Err(e) = handle.global_shortcut().register(hotkey.as_str()) {
                 eprintln!("Couldn't register shortcut {hotkey}: {e}");
@@ -470,6 +488,7 @@ pub fn run() {
             sign_out,
             cancel_sign_in,
             set_client_id,
+            set_tini_playlist_public,
             list_playlists,
             update_settings,
             set_hotkey,
@@ -487,12 +506,12 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building Tini")
-        .run(|_app, event| {
+        .run(|_app, event| match event {
             // Keep running in the tray when every window is hidden.
-            if let tauri::RunEvent::ExitRequested { api, code, .. } = event {
-                if code.is_none() {
-                    api.prevent_exit();
-                }
-            }
+            tauri::RunEvent::ExitRequested { api, code, .. } if code.is_none() => api.prevent_exit(),
+            // Opening Tini again from the Dock, Finder or Launchpad while it runs.
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Reopen { .. } => show_settings(_app),
+            _ => {}
         });
 }

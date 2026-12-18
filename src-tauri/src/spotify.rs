@@ -29,7 +29,10 @@ const TOKEN_URL: &str = "https://accounts.spotify.com/api/token";
 const AUTHORIZE_URL: &str = "https://accounts.spotify.com/authorize";
 const SCOPES: &str = "user-read-currently-playing user-read-playback-state \
 user-modify-playback-state playlist-read-private playlist-read-collaborative \
-playlist-modify-private playlist-modify-public user-library-read user-library-modify";
+playlist-modify-private playlist-modify-public user-library-read user-library-modify ugc-image-upload";
+/// Needed to set a playlist's picture; sign-ins from before Tini asked for it
+/// don't have it.
+const COVER_SCOPE: &str = "ugc-image-upload";
 /// How long a playlist's song list is trusted before it is read again.
 const PLAYLIST_CACHE_TTL: Duration = Duration::from_secs(600);
 
@@ -59,6 +62,9 @@ struct Tokens {
     refresh_token: String,
     /// Unix seconds.
     expires_at: u64,
+    /// What the user allowed, space-separated. Empty if not known.
+    #[serde(default)]
+    scope: String,
 }
 
 #[derive(Deserialize)]
@@ -66,6 +72,8 @@ struct TokenResponse {
     access_token: String,
     refresh_token: Option<String>,
     expires_in: u64,
+    #[serde(default)]
+    scope: String,
 }
 
 pub struct Spotify {
@@ -242,6 +250,7 @@ impl Spotify {
             access_token: t.access_token,
             refresh_token,
             expires_at: now_secs() + t.expires_in,
+            scope: t.scope,
         })
     }
 
@@ -264,7 +273,10 @@ impl Spotify {
             .await
             .map_err(|e| ServiceError::Network(e.to_string()))?;
         match self.read_token_response(resp, Some(&tokens.refresh_token), &tokens.client_id).await {
-            Ok(fresh) => {
+            Ok(mut fresh) => {
+                if fresh.scope.is_empty() {
+                    fresh.scope = tokens.scope.clone();
+                }
                 self.store_tokens(Some(fresh.clone()));
                 let access = fresh.access_token.clone();
                 *guard = Some(fresh);
@@ -452,19 +464,64 @@ impl MusicService for Spotify {
             .collect())
     }
 
-    async fn find_or_create_playlist(&self, name: &str, description: &str) -> Result<PlaylistInfo> {
+    async fn find_or_create_playlist(&self, name: &str, description: &str, public: bool) -> Result<(PlaylistInfo, bool)> {
         if let Some(existing) = self.writable_playlists().await?.into_iter().find(|p| p.name == name) {
-            return Ok(existing);
+            return Ok((existing, false));
         }
         let created = self
             .call(
                 Method::POST,
                 "/me/playlists",
                 &[],
-                Some(json!({ "name": name, "description": description, "public": false })),
+                Some(json!({ "name": name, "description": description, "public": public })),
             )
             .await?;
-        parse_playlist(&created).ok_or_else(|| ServiceError::Other("Couldn't create the playlist.".into()))
+        let playlist = parse_playlist(&created).ok_or_else(|| ServiceError::Other("Couldn't create the playlist.".into()))?;
+        Ok((playlist, true))
+    }
+
+    async fn set_playlist_public(&self, playlist_id: &str, public: bool) -> Result<()> {
+        self.call(Method::PUT, &format!("/playlists/{playlist_id}"), &[], Some(json!({ "public": public })))
+            .await
+            .map(|_| ())
+    }
+
+    async fn set_playlist_cover(&self, playlist_id: &str, jpeg: &[u8]) -> Result<()> {
+        if self.tokens.lock().await.as_ref().is_some_and(|t| !t.scope.is_empty() && !t.scope.split(' ').any(|s| s == COVER_SCOPE)) {
+            return Err(ServiceError::Other(
+                "Disconnect and connect Spotify again to let Tini change the cover.".into(),
+            ));
+        }
+        let body = base64::engine::general_purpose::STANDARD.encode(jpeg);
+        let url = format!("{API}/playlists/{playlist_id}/images");
+        let mut retried = false;
+        loop {
+            let token = self.access_token(retried).await?;
+            let resp = self
+                .http
+                .put(&url)
+                .bearer_auth(token)
+                .header("Content-Type", "image/jpeg")
+                .body(body.clone())
+                .send()
+                .await
+                .map_err(|e| ServiceError::Network(e.to_string()))?;
+            let status = resp.status();
+            if status == StatusCode::UNAUTHORIZED && !retried {
+                retried = true;
+                continue;
+            }
+            if status.is_success() {
+                return Ok(());
+            }
+            return Err(match status {
+                StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => ServiceError::Other(
+                    "Spotify didn't allow Tini to change the cover. Disconnect and connect Spotify again, then try once more."
+                        .into(),
+                ),
+                _ => ServiceError::Http(status.as_u16(), String::new()),
+            });
+        }
     }
 
     async fn playlist_contains(&self, playlist_id: &str, track: &Track) -> Result<bool> {

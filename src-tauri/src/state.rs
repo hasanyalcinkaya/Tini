@@ -252,23 +252,43 @@ async fn add_to(service: &dyn MusicService, id: &str, name: &str, track: Track) 
     Ok(Saved::Added(track, name.to_string()))
 }
 
+/// The picture Tini gives its playlist: the Tini mark on purple.
+pub const TINI_PICKS_COVER: &[u8] = include_bytes!("../assets/tini-picks-cover.jpg");
+
 /// The id of the "Tini Picks" playlist, creating it on first use.
 pub async fn tini_playlist_id(app: &AppHandle) -> Result<String, String> {
     let state = app.state::<AppState>();
     let service = state.service();
     let account = service.account().await.map_err(|e| e.to_string())?;
-    if let Some((user, id)) = state.settings.lock().unwrap().tini_playlist.clone() {
-        if user == account.id {
-            return Ok(id);
+    let known = state.settings.lock().unwrap().tini_playlist.clone();
+    let id = match known {
+        Some((user, id)) if user == account.id => id,
+        _ => {
+            let public = state.settings.lock().unwrap().tini_playlist_public;
+            let (playlist, _) = service
+                .find_or_create_playlist(TINI_PLAYLIST_NAME, TINI_PLAYLIST_DESCRIPTION, public)
+                .await
+                .map_err(|e| e.to_string())?;
+            state.settings.lock().unwrap().tini_playlist = Some((account.id, playlist.id.clone()));
+            state.save_settings();
+            playlist.id
         }
+    };
+    set_cover_once(&state, &id).await;
+    Ok(id)
+}
+
+/// Gives Tini Picks Tini's cover, once per playlist. A failure, such as a
+/// sign-in from before the cover permission, is tried again on the next save
+/// and never fails the save itself.
+async fn set_cover_once(state: &AppState, id: &str) {
+    if state.settings.lock().unwrap().tini_cover_set.as_deref() == Some(id) {
+        return;
     }
-    let playlist = service
-        .find_or_create_playlist(TINI_PLAYLIST_NAME, TINI_PLAYLIST_DESCRIPTION)
-        .await
-        .map_err(|e| e.to_string())?;
-    state.settings.lock().unwrap().tini_playlist = Some((account.id, playlist.id.clone()));
-    state.save_settings();
-    Ok(playlist.id)
+    if state.service().set_playlist_cover(id, TINI_PICKS_COVER).await.is_ok() {
+        state.settings.lock().unwrap().tini_cover_set = Some(id.to_string());
+        state.save_settings();
+    }
 }
 
 #[cfg(test)]

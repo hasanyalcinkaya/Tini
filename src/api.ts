@@ -38,8 +38,12 @@ export interface Settings {
   show_toast: boolean;
   show_mini: boolean;
   toast_seconds: number;
+  toast_corner: Corner;
   /** The Client ID of the user's own Spotify app. */
   spotify_client_id: string | null;
+  /** Whether Tini Picks shows on the user's Spotify profile. */
+  tini_playlist_public: boolean;
+  tini_cover_set: string | null;
 }
 
 export interface ServiceInfo {
@@ -94,7 +98,9 @@ export interface PlaylistInfo {
   image: string | null;
 }
 
-export type SettingsPatch = Partial<Pick<Settings, "active_service" | "show_toast" | "show_mini" | "toast_seconds">> & {
+export type Corner = "top_left" | "top_right" | "bottom_left" | "bottom_right";
+
+export type SettingsPatch = Partial<Pick<Settings, "active_service" | "show_toast" | "show_mini" | "toast_seconds" | "toast_corner">> & {
   target?: { service: ServiceId; target: SaveTarget };
 };
 
@@ -104,6 +110,7 @@ export const api = {
   signOut: () => invoke<void>("sign_out"),
   cancelSignIn: () => invoke<void>("cancel_sign_in"),
   setClientId: (id: string) => invoke<Settings>("set_client_id", { id }),
+  setTiniPublic: (pub: boolean) => invoke<Settings>("set_tini_playlist_public", { public: pub }),
   playlists: () => invoke<PlaylistInfo[]>("list_playlists"),
   update: (patch: SettingsPatch) => invoke<Settings>("update_settings", { patch }),
   setHotkey: (hotkey: string) => invoke<Settings>("set_hotkey", { hotkey }),

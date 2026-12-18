@@ -52,8 +52,8 @@ button { font: inherit; color: inherit; }
   overflow: hidden;
 }
 html.glass .frame { background: rgba(24, 24, 30, 0.55); border: 0; border-radius: 0; }
-/* macOS draws the rounded corners of its frosted background, but not the edge. */
-html.glass.mac .frame { border-radius: var(--radius); border: 1px solid var(--line-strong); }
+/* On macOS the main window has the system's own corners, edge and shadow. */
+html.mac .frame { border: 0; border-radius: 0; }
 
 kbd {
   display: inline-block;

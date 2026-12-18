@@ -2,6 +2,7 @@ import "./theme.css";
 import "./card.css";
 import "./mini.css";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api, artists, NowPlaying, openTrack } from "./api";
 import { icons } from "./icons";
 
@@ -11,6 +12,35 @@ $("next").innerHTML = icons.next;
 $("add").innerHTML = icons.plus;
 $("cover").innerHTML = icons.note;
 $("close").innerHTML = icons.close;
+
+/** Set when the mouse moved with the button down: that was a drag, not a click. */
+let dragged = false;
+
+// The player moves when dragged from anywhere but its buttons. A plain click
+// on the cover or title still opens the song.
+document.querySelector(".card")!.addEventListener("mousedown", (e) => {
+  const down = e as MouseEvent;
+  if (down.button !== 0 || (down.target as Element).closest("button")) return;
+  dragged = false;
+  const move = (m: MouseEvent) => {
+    if (Math.abs(m.screenX - down.screenX) + Math.abs(m.screenY - down.screenY) < 4) return;
+    stop();
+    dragged = true;
+    getCurrentWindow().startDragging();
+  };
+  const stop = () => {
+    window.removeEventListener("mousemove", move);
+    window.removeEventListener("mouseup", stop);
+  };
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", stop);
+});
+
+/** Runs `f` for a click, but not for the end of a drag. */
+const onClick = (f: () => void) => () => {
+  if (dragged) dragged = false;
+  else f();
+};
 
 let now: NowPlaying | null = null;
 let receivedAt = 0;
@@ -26,7 +56,7 @@ function setCover(url: string | null) {
     img.src = url;
     img.alt = "";
     img.title = "Open in Spotify";
-    img.onclick = () => now?.track && openTrack(now.track);
+    img.onclick = onClick(() => now?.track && openTrack(now.track));
     old.replaceWith(img);
   } else if (!old.classList.contains("placeholder")) {
     const div = document.createElement("div");
@@ -97,7 +127,7 @@ $("next").onclick = () => control("next");
 $("toggle").onclick = () => control("toggle");
 $("add").onclick = () => api.saveNow();
 $("close").onclick = () => api.update({ show_mini: false });
-$("title").onclick = () => (signedIn ? now?.track && openTrack(now.track) : api.openSettings("general"));
+$("title").onclick = onClick(() => (signedIn ? now?.track && openTrack(now.track) : api.openSettings("general")));
 
 listen<NowPlaying>("now-playing", (e) => {
   now = e.payload;

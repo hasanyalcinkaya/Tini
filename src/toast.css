@@ -25,4 +25,8 @@
 .card.leave { animation: fade-out 0.22s ease-in forwards; }
 @keyframes slide-in { from { transform: translateX(24px); opacity: 0; } }
 @keyframes fade-out { to { transform: translateX(12px); opacity: 0; } }
+.card.left.enter { animation-name: slide-in-left; }
+.card.left.leave { animation-name: fade-out-left; }
+@keyframes slide-in-left { from { transform: translateX(-24px); opacity: 0; } }
+@keyframes fade-out-left { to { transform: translateX(-12px); opacity: 0; } }
 @keyframes countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }

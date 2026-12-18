@@ -5,7 +5,8 @@
 //
 // Writes design/icon-source.png, src-tauri/icons/tray.png (Windows: a purple
 // tile with the white mark, readable on light and dark taskbars) and
-// src-tauri/icons/tray-template.png (macOS: a black mark the menu bar tints).
+// src-tauri/icons/tray-template.png (macOS: a black mark the menu bar tints),
+// and src-tauri/assets/tini-picks-cover.jpg (the Tini Picks playlist cover).
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
@@ -26,7 +27,8 @@ function page(size, { tile, color, width, radius, inset = 0 }) {
 async function render(browser, file, size, opts) {
   const p = await browser.newPage({ viewport: { width: size, height: size } });
   await p.setContent(page(size, opts));
-  await p.screenshot({ path: file, omitBackground: true });
+  const jpeg = file.endsWith(".jpg");
+  await p.screenshot({ path: file, omitBackground: !jpeg, ...(jpeg ? { type: "jpeg", quality: 90 } : {}) });
   await p.close();
 }
 
@@ -37,5 +39,8 @@ async function render(browser, file, size, opts) {
   // Tray: little room, so the tile fills the square and the mark is larger.
   await render(browser, path.join(root, "src-tauri/icons/tray.png"), 64, { tile: true, color: "#ffffff", width: 44, radius: 14, inset: 2 });
   await render(browser, path.join(root, "src-tauri/icons/tray-template.png"), 64, { tile: false, color: "#000000", width: 60 });
+  // Playlist cover: Spotify shows it square, so the purple fills it.
+  fs.mkdirSync(path.join(root, "src-tauri/assets"), { recursive: true });
+  await render(browser, path.join(root, "src-tauri/assets/tini-picks-cover.jpg"), 640, { tile: true, color: "#ffffff", width: 352, radius: 0 });
   await browser.close();
 })();
