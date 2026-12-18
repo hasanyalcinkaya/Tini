@@ -7,6 +7,7 @@ import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
   type Corner,
+  type UpdateStatus,
   api,
   artists,
   el,
@@ -50,6 +51,7 @@ let recording = false;
 let hotkeyError = "";
 let autostart = false;
 let version = "";
+let update: UpdateStatus = { state: "idle" };
 
 const TABS: [Tab, string, string][] = [
   ["history", "History", icons.clock],
@@ -535,6 +537,37 @@ function sourceLink() {
   return b;
 }
 
+/** The version, and what Tini knows about a newer one. */
+function updateLine() {
+  const check = (label: string) => {
+    const b = el("button", { class: "link-button" }, label);
+    b.onclick = () => api.checkForUpdates();
+    return b;
+  };
+  const line = (...nodes: (Node | string)[]) => el("div", { class: "update" }, ...nodes);
+  switch (update.state) {
+    case "checking":
+      return line("Checking for updates…");
+    case "up_to_date":
+      return line(el("span", { class: "ok", innerHTML: icons.check }), "Tini is up to date");
+    case "downloading":
+      return line(`Downloading Tini ${update.version}…${update.percent == null ? "" : ` ${update.percent}%`}`);
+    case "ready": {
+      const b = el("button", { class: "button primary" }, `Restart to update to ${update.version}`);
+      b.onclick = async () => {
+        b.disabled = true;
+        b.textContent = "Updating…";
+        await api.installUpdate().catch(() => {});
+      };
+      return el("div", { class: "update" }, b);
+    }
+    case "failed":
+      return line(el("span", { class: "err" }, update.message), check("Try again"));
+    default:
+      return line(check("Check for updates"));
+  }
+}
+
 function aboutTab() {
   const support = el("button", { class: "button primary", innerHTML: icons.heart });
   support.append("Support Tini");
@@ -549,6 +582,7 @@ function aboutTab() {
         el("div", { class: "brand", innerHTML: brand.logo }),
         el("p", { class: "tagline" }, "Hear it. Keep it."),
         el("p", { class: "version" }, version ? `Version ${version}` : ""),
+        updateLine(),
         sourceLink(),
       ),
       el(
@@ -568,6 +602,7 @@ function renderTabs() {
     ...TABS.map(([id, label, icon]) => {
       const b = el("button", { class: "tab", innerHTML: icon });
       b.append(label);
+      if (id === "about" && update.state === "ready") b.append(el("span", { class: "dot" }));
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", String(id === tab));
       b.onclick = () => openTab(id);
@@ -683,6 +718,10 @@ listen("auth-changed", async () => {
   loadPlaylists();
 });
 listen<Tab>("open-tab", (e) => openTab(e.payload));
+listen<UpdateStatus>("update-status", (e) => {
+  update = e.payload;
+  render();
+});
 listen<SavedSong[]>("history-changed", (e) => {
   history = e.payload;
   if (tab === "history") render();
@@ -700,6 +739,7 @@ listen<NowPlaying>("now-playing", (e) => {
 (async () => {
   autostart = await isEnabled().catch(() => false);
   version = await getVersion().catch(() => "");
+  update = (await api.updateStatus().catch(() => null)) ?? update;
   await refresh();
   loadPlaylists();
   // First run: start where the user has something to do.

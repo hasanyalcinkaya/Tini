@@ -1,6 +1,6 @@
 [package]
 name = "tini"
-version = "0.3.1"
+version = "0.3.2"
 description = "Save the song you're hearing with one shortcut"
 license = "MIT"
 edition = "2021"
@@ -28,6 +28,7 @@ sha2 = "0.10"
 base64 = "0.22"
 rand = "0.8"
 url = "2"
+tauri-plugin-updater = "2"
 
 [target.'cfg(windows)'.dependencies]
 # Same version Tauri uses, so it isn't compiled twice.

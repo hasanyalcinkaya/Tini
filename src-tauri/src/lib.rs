@@ -5,6 +5,7 @@ mod media_watch;
 mod service;
 mod spotify;
 mod state;
+mod updates;
 mod windows;
 
 use config::{SaveTarget, ServiceId, Settings};
@@ -115,6 +116,21 @@ async fn set_tini_playlist_public(app: AppHandle, state: State<'_, AppState>, pu
         state.service().set_playlist_public(&id, public).await.map_err(|e| e.to_string())?;
     }
     Ok(state.settings.lock().unwrap().clone())
+}
+
+#[tauri::command]
+fn update_status(updates: State<'_, updates::Updates>) -> updates::Status {
+    updates.status()
+}
+
+#[tauri::command]
+async fn check_for_updates(app: AppHandle) {
+    updates::check(&app, true).await;
+}
+
+#[tauri::command]
+fn install_update(app: AppHandle) -> Result<(), String> {
+    updates::install(&app)
 }
 
 #[tauri::command]
@@ -401,6 +417,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_settings(app)))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Updates::default())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--hidden"]),
@@ -467,6 +485,7 @@ pub fn run() {
             }
             let watcher = handle.clone();
             media_watch::start(move || watcher.state::<AppState>().nudge());
+            updates::start(&handle);
             state::start_poller(handle);
             Ok(())
         })
@@ -483,6 +502,9 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            update_status,
+            check_for_updates,
+            install_update,
             get_state,
             sign_in,
             sign_out,

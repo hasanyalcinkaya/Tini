@@ -19,6 +19,7 @@ A song you like comes on in a mix. Press one shortcut and Tini saves it to a pla
 - **History.** The songs you saved with Tini, newest first. Click one to open it in Spotify.
 - **Mini player.** A slim always-on-top bar with previous, play/pause, next and save.
 - **Lives in the tray** (the menu bar on Mac). Closing the window doesn't quit Tini, and it can start when you log in.
+- **Updates itself.** Tini looks for a new version once a day and downloads it in the background. Restart from the **About** tab to install it.
 
 ## Download
 
@@ -57,7 +58,9 @@ To build an installer for the machine you're on:
 npm run tauri build
 ```
 
-Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.1` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
+Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.2` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
+
+Updates are signed. The release build needs the signing key in the repository secret `TAURI_SIGNING_PRIVATE_KEY`; the matching public key is in `src-tauri/tauri.conf.json`. To build an installer yourself without the key, set `"createUpdaterArtifacts": false` in that file.
 
 ### Project layout
 
@@ -69,6 +72,7 @@ src-tauri/src/
   service.rs      MusicService trait: the interface every music service implements
   spotify.rs      Spotify sign-in and Web API
   state.rs        app state, following playback, saving the current song
+  updates.rs      checking for, downloading and installing new versions
   media_watch.rs  instant song-change signals from the system
   windows.rs      window creation and placement
   history.rs      the songs saved with Tini

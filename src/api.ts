@@ -104,6 +104,12 @@ export type SettingsPatch = Partial<Pick<Settings, "active_service" | "show_toas
   target?: { service: ServiceId; target: SaveTarget };
 };
 
+export type UpdateStatus =
+  | { state: "idle" | "checking" | "up_to_date" }
+  | { state: "downloading"; version: string; percent: number | null }
+  | { state: "ready"; version: string }
+  | { state: "failed"; message: string };
+
 export const api = {
   state: () => invoke<Snapshot>("get_state"),
   signIn: () => invoke<{ id: string; name: string }>("sign_in"),
@@ -123,6 +129,9 @@ export const api = {
   toastDismiss: () => invoke<void>("toast_dismiss"),
   openSettings: (tab?: Tab) => invoke<void>("open_settings", { tab: tab ?? null }),
   history: () => invoke<SavedSong[]>("get_history"),
+  updateStatus: () => invoke<UpdateStatus>("update_status"),
+  checkForUpdates: () => invoke<void>("check_for_updates"),
+  installUpdate: () => invoke<void>("install_update"),
   clearHistory: () => invoke<void>("clear_history"),
 };
 
