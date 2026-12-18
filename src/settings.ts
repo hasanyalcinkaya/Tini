@@ -537,40 +537,59 @@ function sourceLink() {
   return b;
 }
 
-/** The version, and what Tini knows about a newer one. */
-function updateLine() {
-  const check = (label: string) => {
-    const b = el("button", { class: "link-button" }, label);
-    b.onclick = () => api.checkForUpdates();
-    return b;
-  };
-  const line = (...nodes: (Node | string)[]) => el("div", { class: "update" }, ...nodes);
+/** A compact About panel: a title and a line of text, with its button beside. */
+function panel(title: string, text: (Node | string)[], button: HTMLElement) {
+  return el(
+    "div",
+    { class: "group panel" },
+    el("div", { class: "panel-text" }, el("div", { class: "row-title" }, title), el("p", { class: "hint" }, ...text)),
+    button,
+  );
+}
+
+/** Updates: what Tini knows about a newer version, and the button for it. */
+function updatesPanel() {
+  let text: (Node | string)[];
+  let label = "Check";
+  let busy = false;
+  let action = () => api.checkForUpdates();
   switch (update.state) {
     case "checking":
-      return line("Checking for updates…");
+      text = ["Checking…"];
+      busy = true;
+      break;
     case "up_to_date":
-      return line(el("span", { class: "ok", innerHTML: icons.check }), "Tini is up to date");
+      text = [el("span", { class: "ok", innerHTML: icons.check }), "You're up to date."];
+      break;
     case "downloading":
-      return line(`Downloading Tini ${update.version}…${update.percent == null ? "" : ` ${update.percent}%`}`);
-    case "ready": {
-      const b = el("button", { class: "button primary" }, `Restart to update to ${update.version}`);
-      b.onclick = async () => {
-        b.disabled = true;
-        b.textContent = "Updating…";
-        await api.installUpdate().catch(() => {});
-      };
-      return el("div", { class: "update" }, b);
-    }
+      text = [`Downloading ${update.version}…${update.percent == null ? "" : ` ${update.percent}%`}`];
+      busy = true;
+      break;
+    case "ready":
+      text = [`Tini ${update.version} is ready.`];
+      label = "Restart";
+      action = () => api.installUpdate();
+      break;
     case "failed":
-      return line(el("span", { class: "err" }, update.message), check("Try again"));
+      text = [el("span", { class: "err" }, update.message)];
+      label = "Retry";
+      break;
     default:
-      return line(check("Check for updates"));
+      text = ["Tini checks once a day."];
   }
+  const b = el("button", { class: "button light", innerHTML: icons.refresh });
+  b.append(label);
+  b.disabled = busy;
+  b.onclick = async () => {
+    b.disabled = true;
+    await action().catch(() => {});
+  };
+  return panel("Updates", text, b);
 }
 
 function aboutTab() {
   const support = el("button", { class: "button primary", innerHTML: icons.heart });
-  support.append("Support Tini");
+  support.append("Support");
   support.onclick = () => openUrl(SUPPORT_URL).catch(() => {});
   return [
     el(
@@ -582,14 +601,13 @@ function aboutTab() {
         el("div", { class: "brand", innerHTML: brand.logo }),
         el("p", { class: "tagline" }, "Hear it. Keep it."),
         el("p", { class: "version" }, version ? `Version ${version}` : ""),
-        updateLine(),
         sourceLink(),
       ),
       el(
         "div",
-        { class: "group support" },
-        el("p", { class: "body" }, "Tini is free and open source. If it saves you a song now and then, you can support it on GitHub Sponsors."),
-        support,
+        { class: "panels" },
+        panel("Like Tini?", ["It's free and open source."], support),
+        updatesPanel(),
       ),
     ),
   ];
