@@ -44,9 +44,6 @@ struct Snapshot {
     os: &'static str,
     /// The shortcut the reset button goes back to.
     default_hotkey: &'static str,
-    /// The window has the system's frosted background, so the page
-    /// shouldn't paint its own.
-    glass: bool,
 }
 
 #[tauri::command]
@@ -77,7 +74,6 @@ async fn get_state(app: AppHandle, state: State<'_, AppState>) -> Result<Snapsho
         now: state.now.lock().unwrap().clone(),
         os: std::env::consts::OS,
         default_hotkey: config::DEFAULT_HOTKEY,
-        glass: windows::has_glass(),
     })
 }
 

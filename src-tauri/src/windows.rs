@@ -9,7 +9,7 @@ use crate::service::Track;
 use crate::config::Corner;
 use crate::state::AppState;
 use serde::Serialize;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
@@ -21,14 +21,8 @@ const HUD_W: f64 = 440.0;
 const HUD_H: f64 = 64.0;
 const MARGIN: f64 = 16.0;
 
-/// Whether the main window got the system's frosted background (Windows 11).
-/// If not, the page draws its own solid one.
-static GLASS: AtomicBool = AtomicBool::new(false);
 static HUD_GEN: AtomicU64 = AtomicU64::new(0);
 
-pub fn has_glass() -> bool {
-    GLASS.load(Ordering::Relaxed)
-}
 
 fn frameless<'a>(app: &'a AppHandle, label: &'a str, page: &str, w: f64, h: f64) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
     WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
@@ -46,7 +40,7 @@ pub fn create_windows(app: &AppHandle, show_settings_now: bool, show_mini: bool)
     let main = frameless(app, "main", "index.html", 680.0, 520.0).center();
     // macOS: the system's own close, minimize and zoom buttons at the top
     // left, over Tini's title bar, with the system's corners and shadow.
-    // Always dark, so the frosted glass stays dark in Light Mode too.
+    // Always dark, so the window buttons match Tini in Light Mode too.
     #[cfg(target_os = "macos")]
     let main = main
         .theme(Some(tauri::Theme::Dark))
@@ -55,8 +49,7 @@ pub fn create_windows(app: &AppHandle, show_settings_now: bool, show_mini: bool)
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true)
         .traffic_light_position(tauri::LogicalPosition::new(16.0, 17.0));
-    let main = main.build()?;
-    GLASS.store(apply_glass(&main), Ordering::Relaxed);
+    main.build()?;
     if show_settings_now {
         show_settings(app);
     }
@@ -85,29 +78,6 @@ pub fn create_windows(app: &AppHandle, show_settings_now: bool, show_mini: bool)
     // Clicks go through to whatever is underneath.
     let _ = hud.set_ignore_cursor_events(true);
     Ok(())
-}
-
-/// Gives the window Windows 11's Mica background, with the system's rounded
-/// corners and border. Returns false where that isn't available.
-#[cfg(windows)]
-fn apply_glass(w: &WebviewWindow) -> bool {
-    if window_vibrancy::apply_mica(w, Some(true)).is_err() {
-        return false;
-    }
-    let _ = w.set_shadow(true);
-    true
-}
-
-/// Gives the window macOS's frosted background.
-#[cfg(target_os = "macos")]
-fn apply_glass(w: &WebviewWindow) -> bool {
-    use window_vibrancy::{NSVisualEffectMaterial, NSVisualEffectState};
-    window_vibrancy::apply_vibrancy(w, NSVisualEffectMaterial::HudWindow, Some(NSVisualEffectState::Active), None).is_ok()
-}
-
-#[cfg(not(any(windows, target_os = "macos")))]
-fn apply_glass(_w: &WebviewWindow) -> bool {
-    false
 }
 
 pub fn show_settings(app: &AppHandle) {

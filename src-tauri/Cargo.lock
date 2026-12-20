@@ -4255,7 +4255,6 @@ dependencies = [
  "tauri-plugin-window-state",
  "tokio",
  "url",
- "window-vibrancy",
  "windows",
 ]
 

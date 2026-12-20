@@ -29,7 +29,7 @@ import {
   SUPPORT_URL,
   Tab,
   timeAgo,
-  useGlass,
+  usePlatform,
 } from "./api";
 import { brand } from "./brand";
 import { icons } from "./icons";
@@ -630,7 +630,7 @@ function openTab(id: Tab) {
 
 async function refresh() {
   snap = await api.state();
-  useGlass(snap);
+  usePlatform(snap);
   history = await api.history().catch(() => history);
   if (!snap.signed_in) {
     playlists = null;

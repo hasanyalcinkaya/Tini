@@ -63,7 +63,6 @@ export interface Snapshot {
   hotkey_ok: boolean;
   os: string;
   default_hotkey: string;
-  glass: boolean;
 }
 
 export interface SavedSong {
@@ -147,9 +146,8 @@ function spotifyUriFromUrl(url: string | null): string | null {
 
 export const artists = (t: { artists: string[] }) => t.artists.join(", ");
 
-/** Lets the system's frosted background show through, where there is one. */
-export function useGlass(snap: Snapshot) {
-  document.documentElement.classList.toggle("glass", snap.glass);
+/** Marks the page for macOS, whose window has the system's own buttons. */
+export function usePlatform(snap: Snapshot) {
   document.documentElement.classList.toggle("mac", snap.os === "macos");
 }
 

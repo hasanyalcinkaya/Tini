@@ -7,7 +7,8 @@ What changed in each version of Tini, newest first.
 - Saving to **Tini Picks** checks that the playlist is still there. If you deleted it, Tini makes a new one; if you renamed it, Tini keeps using it.
 - **Tini Picks** is always made private, so it isn't on your profile. The **Show on my profile** switch is gone.
 - Saving to a playlist you picked only adds the song. Tini never changes that playlist's settings.
-- macOS: the logo sits under the window buttons, and the window stays dark and readable in Light Mode.
+- The window has one solid dark colour on Windows and macOS, with no see-through glass, so it looks the same everywhere and stays readable on any desktop.
+- macOS: the logo sits under the window buttons.
 
 ## 0.3.3
 
