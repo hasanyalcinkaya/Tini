@@ -196,12 +196,13 @@ export function hotkeyKeys(accel: string, os: string): HTMLElement {
 }
 
 /** Turns a key press into a shortcut string, or null if it isn't a usable one. */
-export function eventToHotkey(e: KeyboardEvent, os: string): string | null {
-  const mods: string[] = [];
-  if (e.ctrlKey) mods.push("Control");
-  if (e.metaKey) mods.push(os === "macos" ? "Command" : "Super");
-  if (e.altKey) mods.push("Alt");
-  if (e.shiftKey) mods.push("Shift");
+/**
+ * The shortcut a key press makes: Ctrl, Alt or both with a letter, number,
+ * symbol, arrow, space or F key. Anything with Shift or the Windows/⌘ key is
+ * ignored, like a press of modifiers alone.
+ */
+export function eventToHotkey(e: KeyboardEvent): string | null {
+  if (e.shiftKey || e.metaKey || !(e.ctrlKey || e.altKey)) return null;
   const code = e.code;
   let key: string | null = null;
   if (/^Key[A-Z]$/.test(code)) key = code.slice(3);
@@ -211,8 +212,17 @@ export function eventToHotkey(e: KeyboardEvent, os: string): string | null {
   else if (code.startsWith("Arrow")) key = code.slice(5);
   else if (["Backquote", "Minus", "Equal", "BracketLeft", "BracketRight", "Backslash", "Semicolon", "Quote", "Comma", "Period", "Slash"].includes(code)) key = code;
   if (!key) return null;
-  const hasRealModifier = e.ctrlKey || e.metaKey || e.altKey;
-  const isFunctionKey = /^F\d+$/.test(key);
-  if (!hasRealModifier && !isFunctionKey) return null;
+  const mods = [e.ctrlKey ? "Control" : null, e.altKey ? "Alt" : null].filter(Boolean);
   return [...mods, key].join("+");
+}
+
+/** Whether two shortcuts are the same keys, whatever order or spelling. */
+export function sameHotkey(a: string, b: string, os: string): boolean {
+  const norm = (h: string) =>
+    h
+      .split("+")
+      .map((k) => (k === "CommandOrControl" || k === "CmdOrCtrl" ? (os === "macos" ? "Command" : "Control") : k === "Ctrl" ? "Control" : k === "Cmd" || k === "Super" ? "Command" : k))
+      .sort()
+      .join("+");
+  return norm(a) === norm(b);
 }

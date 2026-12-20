@@ -9,6 +9,8 @@ What changed in each version of Tini, newest first.
 - Saving to a playlist you picked only adds the song. Tini never changes that playlist's settings.
 - The window has one solid dark colour on Windows and macOS, with no see-through glass, so it looks the same everywhere and stays readable on any desktop.
 - macOS: the logo sits under the window buttons.
+- Shortcut: made of Ctrl, Alt or both with a letter or number (⌃ and ⌥ on a Mac). Shift and the Windows or ⌘ key are no longer used.
+- Shortcut: **Reset** stays off when the shortcut already is the default, even if you typed it in yourself.
 
 ## 0.3.3
 

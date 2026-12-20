@@ -12,6 +12,7 @@ import {
   artists,
   el,
   eventToHotkey,
+  sameHotkey,
   hotkeyKeys,
   NowPlaying,
   openTrack,
@@ -418,7 +419,7 @@ function shortcutSection() {
   else rec.append(hotkeyKeys(snap.settings.hotkey, snap.os));
   rec.setAttribute("aria-label", "Change shortcut");
   rec.onclick = startRecording;
-  const isDefault = snap.settings.hotkey === snap.default_hotkey;
+  const isDefault = sameHotkey(snap.settings.hotkey, snap.default_hotkey, snap.os);
   resetBtn.disabled = isDefault;
   resetBtn.title = isDefault ? "This is the default shortcut" : `Reset to ${prettyHotkey(snap.default_hotkey, snap.os)}`;
   return [
@@ -437,7 +438,11 @@ function shortcutSection() {
     el(
       "p",
       { class: "note" },
-      recording ? "Use Ctrl, Alt, Win or Shift with a letter or number. Esc cancels." : "Click the keys to record a new shortcut.",
+      recording
+        ? snap.os === "macos"
+          ? "Use ⌃, ⌥ or both with a letter or number. Esc cancels."
+          : "Use Ctrl, Alt or both with a letter or number. Esc cancels."
+        : "Click the keys to record a new shortcut.",
     ),
   ];
 }
@@ -682,6 +687,7 @@ async function startRecording() {
 
 async function stopRecording() {
   recording = false;
+  hotkeyError = "";
   await api.suspendHotkey(false);
   await refresh();
 }
@@ -693,8 +699,11 @@ window.addEventListener("keydown", async (e) => {
   }
   e.preventDefault();
   if (e.key === "Escape") return stopRecording();
-  const hotkey = eventToHotkey(e, snap.os);
-  if (!hotkey) return;
+  const pressed = eventToHotkey(e);
+  if (!pressed) return;
+  // The default keys keep the default's spelling, so Reset knows them.
+  const hotkey = sameHotkey(pressed, snap.default_hotkey, snap.os) ? snap.default_hotkey : pressed;
+  hotkeyError = "";
   recording = false;
   try {
     snap.settings = await api.setHotkey(hotkey);
