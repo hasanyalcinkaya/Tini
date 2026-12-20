@@ -10,9 +10,9 @@
 /* The logo is 290 × 82: 18 px high keeps it in step with the 13 px text. */
 .brand svg { height: 18px; width: auto; pointer-events: none; }
 .spacer { flex: 1; align-self: stretch; }
-/* macOS: its own window buttons sit at the left, so the logo moves past them
-   and Tini's buttons go. */
-html.mac .titlebar { padding-left: 84px; }
+/* macOS: its own window buttons sit at the top left, so the logo goes on a
+   line of its own under them, and Tini's buttons go. */
+html.mac .titlebar { height: auto; padding: 40px 16px 10px 20px; }
 html.mac #minimize, html.mac #close { display: none; }
 #close:hover { background: #c42b1c; color: #fff; }
 
