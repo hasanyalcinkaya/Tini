@@ -46,8 +46,10 @@ pub fn create_windows(app: &AppHandle, show_settings_now: bool, show_mini: bool)
     let main = frameless(app, "main", "index.html", 680.0, 520.0).center();
     // macOS: the system's own close, minimize and zoom buttons at the top
     // left, over Tini's title bar, with the system's corners and shadow.
+    // Always dark, so the frosted glass stays dark in Light Mode too.
     #[cfg(target_os = "macos")]
     let main = main
+        .theme(Some(tauri::Theme::Dark))
         .decorations(true)
         .shadow(true)
         .title_bar_style(tauri::TitleBarStyle::Overlay)

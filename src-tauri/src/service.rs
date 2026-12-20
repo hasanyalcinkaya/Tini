@@ -84,13 +84,10 @@ pub trait MusicService: Send + Sync {
 
     /// Playlists the user is allowed to add songs to.
     async fn writable_playlists(&self) -> Result<Vec<PlaylistInfo>>;
-    /// The user's playlist with this name, made if there's none. `true` when
-    /// it was just made.
-    async fn find_or_create_playlist(&self, name: &str, description: &str, public: bool) -> Result<(PlaylistInfo, bool)>;
-    /// Shows the playlist on the user's profile, or hides it.
-    async fn set_playlist_public(&self, _playlist_id: &str, _public: bool) -> Result<()> {
-        Err(ServiceError::Other("This service can't change that.".into()))
-    }
+    /// The user's playlist `known_id` if they still have it, else their
+    /// playlist with this name, else a new private one. `true` when it was
+    /// just made.
+    async fn find_or_create_playlist(&self, name: &str, description: &str, known_id: Option<&str>) -> Result<(PlaylistInfo, bool)>;
     /// Sets the playlist's picture from a JPEG.
     async fn set_playlist_cover(&self, _playlist_id: &str, _jpeg: &[u8]) -> Result<()> {
         Err(ServiceError::Other("This service can't change that.".into()))

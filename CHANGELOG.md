@@ -2,6 +2,13 @@
 
 What changed in each version of Tini, newest first.
 
+## 0.3.4
+
+- Saving to **Tini Picks** checks that the playlist is still there. If you deleted it, Tini makes a new one; if you renamed it, Tini keeps using it.
+- **Tini Picks** is always made private, so it isn't on your profile. The **Show on my profile** switch is gone.
+- Saving to a playlist you picked only adds the song. Tini never changes that playlist's settings.
+- macOS: the logo sits under the window buttons, and the window stays dark and readable in Light Mode.
+
 ## 0.3.3
 
 - **About** has **Support** and **Updates** side by side, each with its own button.

@@ -42,7 +42,6 @@ export interface Settings {
   /** The Client ID of the user's own Spotify app. */
   spotify_client_id: string | null;
   /** Whether Tini Picks shows on the user's Spotify profile. */
-  tini_playlist_public: boolean;
   tini_cover_set: string | null;
 }
 
@@ -116,7 +115,6 @@ export const api = {
   signOut: () => invoke<void>("sign_out"),
   cancelSignIn: () => invoke<void>("cancel_sign_in"),
   setClientId: (id: string) => invoke<Settings>("set_client_id", { id }),
-  setTiniPublic: (pub: boolean) => invoke<Settings>("set_tini_playlist_public", { public: pub }),
   playlists: () => invoke<PlaylistInfo[]>("list_playlists"),
   update: (patch: SettingsPatch) => invoke<Settings>("update_settings", { patch }),
   setHotkey: (hotkey: string) => invoke<Settings>("set_hotkey", { hotkey }),

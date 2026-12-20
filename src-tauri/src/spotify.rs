@@ -405,6 +405,17 @@ fn parse_track(item: &Value) -> Option<Track> {
     })
 }
 
+/// The playlist with `known_id` if it's still there (even renamed), else the
+/// first one called `name`.
+fn pick_playlist(mine: Vec<PlaylistInfo>, name: &str, known_id: Option<&str>) -> Option<PlaylistInfo> {
+    if let Some(id) = known_id {
+        if let Some(p) = mine.iter().find(|p| p.id == id) {
+            return Some(p.clone());
+        }
+    }
+    mine.into_iter().find(|p| p.name == name)
+}
+
 fn parse_playlist(p: &Value) -> Option<PlaylistInfo> {
     Some(PlaylistInfo {
         id: p["id"].as_str()?.to_string(),
@@ -464,26 +475,24 @@ impl MusicService for Spotify {
             .collect())
     }
 
-    async fn find_or_create_playlist(&self, name: &str, description: &str, public: bool) -> Result<(PlaylistInfo, bool)> {
-        if let Some(existing) = self.writable_playlists().await?.into_iter().find(|p| p.name == name) {
+    async fn find_or_create_playlist(&self, name: &str, description: &str, known_id: Option<&str>) -> Result<(PlaylistInfo, bool)> {
+        // A playlist the user deleted is gone from this list, though Spotify
+        // would still accept songs for it.
+        let mine = self.writable_playlists().await?;
+        if let Some(existing) = pick_playlist(mine, name, known_id) {
             return Ok((existing, false));
         }
+        // Private, so it's not on the user's profile either.
         let created = self
             .call(
                 Method::POST,
                 "/me/playlists",
                 &[],
-                Some(json!({ "name": name, "description": description, "public": public })),
+                Some(json!({ "name": name, "description": description, "public": false })),
             )
             .await?;
         let playlist = parse_playlist(&created).ok_or_else(|| ServiceError::Other("Couldn't create the playlist.".into()))?;
         Ok((playlist, true))
-    }
-
-    async fn set_playlist_public(&self, playlist_id: &str, public: bool) -> Result<()> {
-        self.call(Method::PUT, &format!("/playlists/{playlist_id}"), &[], Some(json!({ "public": public })))
-            .await
-            .map(|_| ())
     }
 
     async fn set_playlist_cover(&self, playlist_id: &str, jpeg: &[u8]) -> Result<()> {
@@ -664,5 +673,31 @@ mod client_id_tests {
     fn old_tokens_keep_the_shared_app() {
         let t: Tokens = serde_json::from_str(r#"{"access_token":"a","refresh_token":"r","expires_at":1}"#).unwrap();
         assert_eq!(t.client_id, LEGACY_CLIENT_ID);
+    }
+}
+
+#[cfg(test)]
+mod pick_playlist_tests {
+    use super::*;
+
+    fn p(id: &str, name: &str) -> PlaylistInfo {
+        PlaylistInfo { id: id.into(), name: name.into(), image: None }
+    }
+
+    #[test]
+    fn keeps_the_known_playlist_even_renamed() {
+        let mine = vec![p("a", "Tini Picks"), p("b", "My finds")];
+        assert_eq!(pick_playlist(mine, "Tini Picks", Some("b")).unwrap().id, "b");
+    }
+
+    #[test]
+    fn falls_back_to_the_name_when_the_known_one_is_gone() {
+        let mine = vec![p("a", "Road trip"), p("c", "Tini Picks")];
+        assert_eq!(pick_playlist(mine, "Tini Picks", Some("deleted")).unwrap().id, "c");
+    }
+
+    #[test]
+    fn none_when_neither_is_there() {
+        assert!(pick_playlist(vec![p("a", "Road trip")], "Tini Picks", Some("deleted")).is_none());
     }
 }

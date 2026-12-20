@@ -102,8 +102,6 @@ pub struct Settings {
     pub tini_playlist: Option<(String, String)>,
     /// The Client ID of the user's own Spotify app.
     pub spotify_client_id: Option<String>,
-    /// Whether Tini Picks shows on the user's profile.
-    pub tini_playlist_public: bool,
     /// Tini Picks playlist that already got Tini's cover, so a cover the
     /// user picks later in Spotify is left alone.
     pub tini_cover_set: Option<String>,
@@ -122,7 +120,6 @@ impl Default for Settings {
             toast_corner: Corner::default(),
             tini_playlist: None,
             spotify_client_id: None,
-            tini_playlist_public: false,
             tini_cover_set: None,
         }
     }

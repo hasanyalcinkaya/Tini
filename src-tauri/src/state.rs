@@ -255,27 +255,31 @@ async fn add_to(service: &dyn MusicService, id: &str, name: &str, track: Track) 
 /// The picture Tini gives its playlist: the Tini mark on purple.
 pub const TINI_PICKS_COVER: &[u8] = include_bytes!("../assets/tini-picks-cover.jpg");
 
-/// The id of the "Tini Picks" playlist, creating it on first use.
+/// The id of the "Tini Picks" playlist. Checked on every save, so a Tini
+/// Picks the user deleted is made again (private) instead of filling up out
+/// of sight.
 pub async fn tini_playlist_id(app: &AppHandle) -> Result<String, String> {
     let state = app.state::<AppState>();
     let service = state.service();
     let account = service.account().await.map_err(|e| e.to_string())?;
-    let known = state.settings.lock().unwrap().tini_playlist.clone();
-    let id = match known {
-        Some((user, id)) if user == account.id => id,
-        _ => {
-            let public = state.settings.lock().unwrap().tini_playlist_public;
-            let (playlist, _) = service
-                .find_or_create_playlist(TINI_PLAYLIST_NAME, TINI_PLAYLIST_DESCRIPTION, public)
-                .await
-                .map_err(|e| e.to_string())?;
-            state.settings.lock().unwrap().tini_playlist = Some((account.id, playlist.id.clone()));
-            state.save_settings();
-            playlist.id
-        }
-    };
-    set_cover_once(&state, &id).await;
-    Ok(id)
+    let known = state
+        .settings
+        .lock()
+        .unwrap()
+        .tini_playlist
+        .clone()
+        .filter(|(user, _)| *user == account.id)
+        .map(|(_, id)| id);
+    let (playlist, _) = service
+        .find_or_create_playlist(TINI_PLAYLIST_NAME, TINI_PLAYLIST_DESCRIPTION, known.as_deref())
+        .await
+        .map_err(|e| e.to_string())?;
+    if known.as_deref() != Some(playlist.id.as_str()) {
+        state.settings.lock().unwrap().tini_playlist = Some((account.id, playlist.id.clone()));
+        state.save_settings();
+    }
+    set_cover_once(&state, &playlist.id).await;
+    Ok(playlist.id)
 }
 
 /// Gives Tini Picks Tini's cover, once per playlist. A failure, such as a

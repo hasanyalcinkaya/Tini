@@ -54,6 +54,9 @@ button { font: inherit; color: inherit; }
 html.glass .frame { background: rgba(24, 24, 30, 0.55); border: 0; border-radius: 0; }
 /* On macOS the main window has the system's own corners, edge and shadow. */
 html.mac .frame { border: 0; border-radius: 0; }
+/* macOS lets more of the desktop through its glass than Windows does: a
+   deeper tint keeps the grey text readable over a light background. */
+html.glass.mac .frame { background: rgba(24, 24, 30, 0.78); }
 
 kbd {
   display: inline-block;

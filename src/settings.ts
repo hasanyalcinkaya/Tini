@@ -353,28 +353,8 @@ function serviceCard(service: ServiceInfo) {
           el("div", { class: "inline" }, targetSelect(service), refreshButton()),
         )
       : null,
-    ...(connected && isSpotify && (snap.settings.targets[service.id]?.kind ?? "tini_playlist") === "tini_playlist" ? tiniPicksRows() : []),
     isSpotify && !needsSetup ? clientIdRow() : null,
   );
-}
-
-let tiniPicksError = "";
-
-/** Settings for Tini's own playlist, shown while songs go there. */
-function tiniPicksRows() {
-  const visible = toggle("Show Tini Picks on my profile", snap.settings.tini_playlist_public, async (v) => {
-    tiniPicksError = "";
-    try {
-      snap.settings = await api.setTiniPublic(v);
-    } catch (e) {
-      tiniPicksError = `Couldn't change Tini Picks: ${e}`;
-    }
-    render();
-  });
-  return [
-    row("Show on my profile", "Makes Tini Picks a public playlist on Spotify.", visible),
-    tiniPicksError ? el("div", { class: "now err" }, tiniPicksError) : null,
-  ];
 }
 
 /** Services that aren't ready yet stay hidden until they are. */

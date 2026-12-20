@@ -104,20 +104,6 @@ async fn sign_out(app: AppHandle, state: State<'_, AppState>) -> Result<(), Stri
     Ok(())
 }
 
-/// Shows Tini Picks on the user's profile, or hides it. Also used when Tini
-/// makes the playlist later.
-#[tauri::command]
-async fn set_tini_playlist_public(app: AppHandle, state: State<'_, AppState>, public: bool) -> Result<Settings, String> {
-    state.settings.lock().unwrap().tini_playlist_public = public;
-    state.save_settings();
-    emit_settings(&app);
-    let existing = state.settings.lock().unwrap().tini_playlist.clone();
-    if let Some((_, id)) = existing {
-        state.service().set_playlist_public(&id, public).await.map_err(|e| e.to_string())?;
-    }
-    Ok(state.settings.lock().unwrap().clone())
-}
-
 #[tauri::command]
 fn update_status(updates: State<'_, updates::Updates>) -> updates::Status {
     updates.status()
@@ -510,7 +496,6 @@ pub fn run() {
             sign_out,
             cancel_sign_in,
             set_client_id,
-            set_tini_playlist_public,
             list_playlists,
             update_settings,
             set_hotkey,

@@ -12,7 +12,7 @@ A song you like comes on in a mix. Press one shortcut and Tini saves it to a pla
 ## Features
 
 - **One shortcut, anywhere.** `Ctrl+Alt+S` on Windows, `⌃⌥S` on Mac, saves the song that's playing, even from a game or a full-screen video. You can change it.
-- **Your choice of playlist.** A **Tini Picks** playlist that Tini creates for you, private or on your profile, with Tini's cover, **Liked Songs**, or one of your own playlists. A song that's already there isn't added twice.
+- **Your choice of playlist.** A private **Tini Picks** playlist that Tini creates for you, with Tini's cover, **Liked Songs**, or one of your own playlists. A song that's already there isn't added twice.
 - **Works with any Spotify device.** Tini follows your Spotify account, so it also sees what's playing on your phone, a speaker or the TV.
 - **Now playing card.** When a new song starts by itself, a small card with the cover, title and artist appears in the corner of your choice for a few seconds, with its own **Save** button. When you change the song yourself, it stays hidden.
 - **Saved confirmation.** A small pill at the bottom of the screen says where the song went, or why it couldn't be saved.
@@ -58,7 +58,7 @@ To build an installer for the machine you're on:
 npm run tauri build
 ```
 
-Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.3` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
+Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.4` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
 
 Updates are signed. The release build needs the signing key in the repository secret `TAURI_SIGNING_PRIVATE_KEY`; the matching public key is in `src-tauri/tauri.conf.json`. To build an installer yourself without the key, set `"createUpdaterArtifacts": false` in that file.
 
