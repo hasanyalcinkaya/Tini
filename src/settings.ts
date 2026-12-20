@@ -140,7 +140,7 @@ function generalTab() {
     group(
       row(
         "Open Tini when I log in",
-        "Tini starts quietly in the tray.",
+        snap.os === "macos" ? "Tini starts quietly in the menu bar." : "Tini starts quietly in the tray.",
         toggle("Open Tini when I log in", autostart, async (v) => {
           try {
             v ? await enable() : await disable();
@@ -150,7 +150,7 @@ function generalTab() {
         }),
       ),
     ),
-    el("p", { class: "note" }, "Closing this window keeps Tini running. Click the tray icon to open it again."),
+    el("p", { class: "note" }, `Closing this window keeps Tini running. Click the ${snap.os === "macos" ? "menu bar" : "tray"} icon to open it again.`),
   ];
 }
 
@@ -440,7 +440,7 @@ function shortcutSection() {
       { class: "note" },
       recording
         ? snap.os === "macos"
-          ? "Use ⌃, ⌥ or both with a letter or number. Esc cancels."
+          ? "Use ⌃, ⌥, ⌘ or a mix of them with a letter or number. Esc cancels."
           : "Use Ctrl, Alt or both with a letter or number. Esc cancels."
         : "Click the keys to record a new shortcut.",
     ),
@@ -699,7 +699,7 @@ window.addEventListener("keydown", async (e) => {
   }
   e.preventDefault();
   if (e.key === "Escape") return stopRecording();
-  const pressed = eventToHotkey(e);
+  const pressed = eventToHotkey(e, snap.os);
   if (!pressed) return;
   // The default keys keep the default's spelling, so Reset knows them.
   const hotkey = sameHotkey(pressed, snap.default_hotkey, snap.os) ? snap.default_hotkey : pressed;
