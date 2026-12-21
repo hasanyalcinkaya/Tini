@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Microsoft Store package. make-msix.ps1 fills in the version.
-     Identity and PublisherDisplayName are the values Partner Center gives
-     for the app (Product identity). -->
+     Identity, DisplayName and PublisherDisplayName are the app's values in
+     Partner Center (Product identity and the reserved name). -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -10,14 +10,14 @@
   IgnorableNamespaces="uap desktop rescap">
 
   <Identity
-    Name="Tini.Local"
-    Publisher="CN=Tini Local"
+    Name="HasanYalnkaya.33061B5BD0491"
+    Publisher="CN=D3BD7FA4-A820-40D3-9FBD-EFACE59A6A87"
     Version="{VERSION}"
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Tini</DisplayName>
-    <PublisherDisplayName>Tini</PublisherDisplayName>
+    <DisplayName>Tini – Hear it. Keep it.</DisplayName>
+    <PublisherDisplayName>Hasan Yalçınkaya</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Save the song you're hearing with one shortcut</Description>
   </Properties>
