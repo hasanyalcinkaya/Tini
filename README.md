@@ -38,7 +38,7 @@ Spotify only lets an app in Development Mode be used by a handful of accounts th
 3. **Add yourself under User Management** in the app's Settings: your name and the e-mail of your Spotify account. Spotify asks for this even for the app's owner.
 4. **Paste the app's Client ID** into Tini and press **Connect**.
 
-Tini signs in with OAuth (PKCE), so it never needs the app's client secret. Your sign-in stays on your computer.
+Tini signs in with OAuth (PKCE), so it never needs the app's client secret. Your sign-in stays on your computer. See [Privacy](PRIVACY.md).
 
 ## Development
 
