@@ -69,7 +69,7 @@ The Mac App Store edition is built with the `app-store` feature and `src-tauri/t
 npm run tauri build -- --features app-store --target universal-apple-darwin --config src-tauri/tauri.appstore.conf.json
 ```
 
-It needs the Mac App Store provisioning profile at `src-tauri/appstore/embedded.provisionprofile` and an Apple Distribution certificate.
+It needs the Mac App Store provisioning profile at `src-tauri/appstore/embedded.provisionprofile` and an Apple Distribution certificate. On a version tag (or a manual run with **app_store** ticked), the `app-store` job builds it, packages it as a signed `.pkg` and uploads it to App Store Connect. It reads the secrets `MAS_APP_CERTIFICATE` and `MAS_INSTALLER_CERTIFICATE` (the Mac App Distribution and Mac Installer Distribution `.p12` files, base64), `MAS_CERTIFICATE_PASSWORD`, `MAS_PROVISIONING_PROFILE` (base64) and the App Store Connect API key above.
 
 ### Project layout
 
