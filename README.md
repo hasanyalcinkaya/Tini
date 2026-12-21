@@ -61,6 +61,8 @@ Updates are signed. The release build needs the signing key in the repository se
 
 The Mac app is signed with a Developer ID certificate and notarized. The release build reads the certificate from the secrets `APPLE_CERTIFICATE` (the `.p12`, base64), `APPLE_CERTIFICATE_PASSWORD` and `APPLE_SIGNING_IDENTITY`, and the App Store Connect API key from `APPLE_API_ISSUER`, `APPLE_API_KEY` (the key ID) and `APPLE_API_PRIVATE_KEY` (the `.p8` file's contents). Without them, a Mac build is signed ad hoc.
 
+The Windows build also makes the Microsoft Store package (`src-tauri/msix/make-msix.ps1`), kept as a build artifact for upload to Partner Center. It's the same `tini.exe`: from a package, Tini leaves updates to the Store and starts at login through the package's startup task.
+
 ### Project layout
 
 ```
@@ -72,6 +74,7 @@ src-tauri/src/
   spotify.rs      Spotify sign-in and Web API
   state.rs        app state, following playback, saving the current song
   updates.rs      checking for, downloading and installing new versions
+  store.rs        the Microsoft Store edition (MSIX package)
   media_watch.rs  instant song-change signals from the system
   windows.rs      window creation and placement
   history.rs      the songs saved with Tini

@@ -32,7 +32,7 @@ tauri-plugin-updater = "2"
 
 [target.'cfg(windows)'.dependencies]
 # Same version Tauri uses, so it isn't compiled twice.
-windows = { version = "0.62", features = ["Foundation", "Media_Control", "System", "Win32_System_Registry"] }
+windows = { version = "0.62", features = ["ApplicationModel", "ApplicationModel_Activation", "Foundation", "Media_Control", "System", "Win32_Foundation", "Win32_Storage_Packaging_Appx", "Win32_System_Registry"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # Same versions Tauri uses.

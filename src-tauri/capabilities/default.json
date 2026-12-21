@@ -9,9 +9,6 @@
     "core:window:allow-minimize",
     "core:window:allow-close",
     "opener:allow-default-urls",
-    "opener:allow-open-url",
-    "autostart:allow-enable",
-    "autostart:allow-disable",
-    "autostart:allow-is-enabled"
+    "opener:allow-open-url"
   ]
 }

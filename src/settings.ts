@@ -3,7 +3,6 @@ import "./settings.css";
 import { getVersion } from "@tauri-apps/api/app";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
   type Corner,
@@ -51,6 +50,7 @@ let clientIdError = "";
 let recording = false;
 let hotkeyError = "";
 let autostart = false;
+let autostartError = "";
 let version = "";
 let update: UpdateStatus = { state: "idle" };
 
@@ -142,14 +142,16 @@ function generalTab() {
         "Open Tini when I log in",
         snap.os === "macos" ? "Tini starts quietly in the menu bar." : "Tini starts quietly in the tray.",
         toggle("Open Tini when I log in", autostart, async (v) => {
-          try {
-            v ? await enable() : await disable();
-          } finally {
-            autostart = await isEnabled().catch(() => v);
-          }
+          autostartError = "";
+          autostart = await api.setAutostart(v).catch(async (e) => {
+            autostartError = String(e);
+            return api.autostartEnabled().catch(() => false);
+          });
+          render();
         }),
       ),
     ),
+    autostartError ? el("p", { class: "note err" }, autostartError) : null,
     el("p", { class: "note" }, `Closing this window keeps Tini running. Click the ${snap.os === "macos" ? "menu bar" : "tray"} icon to open it again.`),
   ];
 }
@@ -523,17 +525,19 @@ function sourceLink() {
 }
 
 /** A compact About panel: a title and a line of text, with its button beside. */
-function panel(title: string, text: (Node | string)[], button: HTMLElement) {
-  return el(
+function panel(title: string, text: (Node | string)[], button?: HTMLElement) {
+  const p = el(
     "div",
     { class: "group panel" },
     el("div", { class: "panel-text" }, el("div", { class: "row-title" }, title), el("p", { class: "hint" }, ...text)),
-    button,
   );
+  if (button) p.append(button);
+  return p;
 }
 
 /** Updates: what Tini knows about a newer version, and the button for it. */
 function updatesPanel() {
+  if (snap.store) return panel("Updates", ["The Microsoft Store keeps Tini up to date."]);
   let text: (Node | string)[];
   let label = "Check";
   let busy = false;
@@ -744,7 +748,7 @@ listen<NowPlaying>("now-playing", (e) => {
 });
 
 (async () => {
-  autostart = await isEnabled().catch(() => false);
+  autostart = await api.autostartEnabled().catch(() => false);
   version = await getVersion().catch(() => "");
   update = (await api.updateStatus().catch(() => null)) ?? update;
   await refresh();

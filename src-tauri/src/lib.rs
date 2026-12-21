@@ -5,6 +5,7 @@ mod media_watch;
 mod service;
 mod spotify;
 mod state;
+mod store;
 mod updates;
 mod windows;
 
@@ -44,6 +45,8 @@ struct Snapshot {
     os: &'static str,
     /// The shortcut the reset button goes back to.
     default_hotkey: &'static str,
+    /// The Microsoft Store edition, which the Store keeps up to date.
+    store: bool,
 }
 
 #[tauri::command]
@@ -74,6 +77,7 @@ async fn get_state(app: AppHandle, state: State<'_, AppState>) -> Result<Snapsho
         now: state.now.lock().unwrap().clone(),
         os: std::env::consts::OS,
         default_hotkey: config::DEFAULT_HOTKEY,
+        store: store::is_packaged(),
     })
 }
 
@@ -113,6 +117,16 @@ async fn check_for_updates(app: AppHandle) {
 #[tauri::command]
 fn install_update(app: AppHandle) -> Result<(), String> {
     updates::install(&app)
+}
+
+#[tauri::command]
+async fn autostart_enabled(app: AppHandle) -> bool {
+    store::autostart_enabled(app).await
+}
+
+#[tauri::command]
+async fn set_autostart(app: AppHandle, on: bool) -> Result<bool, String> {
+    store::set_autostart(app, on).await
 }
 
 #[tauri::command]
@@ -459,7 +473,7 @@ pub fn run() {
 
             let handle = app.handle().clone();
             // Opened by hand: show the window. Started at login: stay in the tray.
-            let started_hidden = std::env::args().any(|a| a == "--hidden");
+            let started_hidden = std::env::args().any(|a| a == "--hidden") || store::started_at_login();
             windows::create_windows(&handle, !started_hidden, show_mini)?;
             build_tray(&handle)?;
             if let Err(e) = handle.global_shortcut().register(hotkey.as_str()) {
@@ -467,7 +481,10 @@ pub fn run() {
             }
             let watcher = handle.clone();
             media_watch::start(move || watcher.state::<AppState>().nudge());
-            updates::start(&handle);
+            // The Store keeps its edition up to date.
+            if !store::is_packaged() {
+                updates::start(&handle);
+            }
             state::start_poller(handle);
             Ok(())
         })
@@ -487,6 +504,8 @@ pub fn run() {
             update_status,
             check_for_updates,
             install_update,
+            autostart_enabled,
+            set_autostart,
             get_state,
             sign_in,
             sign_out,

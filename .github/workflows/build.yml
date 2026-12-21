@@ -129,6 +129,20 @@ jobs:
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
           if-no-files-found: error
+      # The Microsoft Store edition: the same app as an MSIX package, kept as
+      # a build artifact for upload to Partner Center (not part of the release).
+      - name: Make the Microsoft Store package
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: src-tauri/msix/make-msix.ps1 -Version ${{ steps.version.outputs.value }}
+      - uses: actions/upload-artifact@v4
+        if: matrix.name == 'windows'
+        with:
+          name: tini-${{ steps.version.outputs.value }}-store
+          path: |
+            src-tauri/target/msix/*.msix
+            src-tauri/target/msix/layout
+          if-no-files-found: error
 
   # Puts the two downloads people need at the top of the release notes, so
   # they don't have to pick from the update files in the list.

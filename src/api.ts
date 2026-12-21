@@ -62,6 +62,8 @@ export interface Snapshot {
   now: NowPlaying;
   hotkey_ok: boolean;
   os: string;
+  /** The Microsoft Store edition, which the Store keeps up to date. */
+  store: boolean;
   default_hotkey: string;
 }
 
@@ -129,6 +131,8 @@ export const api = {
   updateStatus: () => invoke<UpdateStatus>("update_status"),
   checkForUpdates: () => invoke<void>("check_for_updates"),
   installUpdate: () => invoke<void>("install_update"),
+  autostartEnabled: () => invoke<boolean>("autostart_enabled"),
+  setAutostart: (on: boolean) => invoke<boolean>("set_autostart", { on }),
   clearHistory: () => invoke<void>("clear_history"),
 };
 
