@@ -70,8 +70,17 @@ jobs:
           APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
         run: |
           # The notarization key, as a file for Apple's notary tool.
+          # Rebuilt from its base64 body, so a copy that lost its line breaks,
+          # gained Windows line endings or left out the BEGIN/END lines still works.
           key="$RUNNER_TEMP/AuthKey.p8"
-          printf '%s\n' "$APPLE_API_PRIVATE_KEY" > "$key"
+          body="$(printf '%s' "$APPLE_API_PRIVATE_KEY" | sed -e 's/-----[A-Z ]*-----//g' | tr -d ' \t\r\n"')"
+          {
+            echo "-----BEGIN PRIVATE KEY-----"
+            printf '%s' "$body" | fold -w 64
+            echo
+            echo "-----END PRIVATE KEY-----"
+          } > "$key"
+          openssl pkey -in "$key" -noout || { echo "::error::APPLE_API_PRIVATE_KEY isn't a valid .p8 key"; exit 1; }
           echo "key_path=$key" >> "$GITHUB_OUTPUT"
           # Apple's Developer ID intermediate certificate, so the signing
           # certificate's chain is complete on the build machine.
