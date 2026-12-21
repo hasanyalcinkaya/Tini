@@ -37,8 +37,15 @@ windows = { version = "0.62", features = ["ApplicationModel", "ApplicationModel_
 [target.'cfg(target_os = "macos")'.dependencies]
 # Same versions Tauri uses.
 block2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSDistributedNotificationCenter", "NSNotification", "NSOperation", "NSString", "NSURL"] }
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSAppleEventDescriptor", "NSAppleEventManager", "NSDistributedNotificationCenter", "NSError", "NSNotification", "NSOperation", "NSString", "NSURL"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWorkspace"] }
+objc2-service-management = { version = "0.3", default-features = false, features = ["std", "objc2", "objc2-foundation", "SMAppService"] }
+
+[features]
+# The Mac App Store edition: sandboxed, no updater, starts as a login item.
+# Built with `tauri.appstore.conf.json`.
+app-store = []
 
 [profile.release]
 codegen-units = 1

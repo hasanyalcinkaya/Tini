@@ -60,8 +60,8 @@ pub fn start(app: &AppHandle) {
 /// "Check for updates": only then are "up to date" and errors shown.
 pub async fn check(app: &AppHandle, manual: bool) {
     let updates = app.state::<Updates>();
-    // The Store keeps its edition up to date.
-    if crate::store::is_packaged() {
+    // The store keeps its edition up to date.
+    if crate::store::is_store_edition() {
         return;
     }
     if matches!(updates.status(), Status::Ready { .. }) || updates.busy.swap(true, Ordering::SeqCst) {

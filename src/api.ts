@@ -62,7 +62,7 @@ export interface Snapshot {
   now: NowPlaying;
   hotkey_ok: boolean;
   os: string;
-  /** The Microsoft Store edition, which the Store keeps up to date. */
+  /** A store edition (Microsoft Store or Mac App Store), which the store keeps up to date. */
   store: boolean;
   default_hotkey: string;
 }

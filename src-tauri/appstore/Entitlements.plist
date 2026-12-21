@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- The Mac App Store requires the sandbox. -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <!-- Spotify's Web API and sign-in page. -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <!-- The local address (127.0.0.1) that receives the Spotify sign-in. -->
+    <key>com.apple.security.network.server</key>
+    <true/>
+    <key>com.apple.application-identifier</key>
+    <string>2WM8FX3T5H.app.tini.player</string>
+    <key>com.apple.developer.team-identifier</key>
+    <string>2WM8FX3T5H</string>
+</dict>
+</plist>

@@ -63,6 +63,14 @@ The Mac app is signed with a Developer ID certificate and notarized. The release
 
 The Windows build also makes the Microsoft Store package (`src-tauri/msix/make-msix.ps1`), kept as a build artifact for upload to Partner Center. It's the same `tini.exe`: from a package, Tini leaves updates to the Store and starts at login through the package's startup task.
 
+The Mac App Store edition is built with the `app-store` feature and `src-tauri/tauri.appstore.conf.json`, which turn on the App Sandbox (`src-tauri/appstore/Entitlements.plist`), turn off the updater, and make Tini a login item instead of a launch agent:
+
+```
+npm run tauri build -- --features app-store --target universal-apple-darwin --config src-tauri/tauri.appstore.conf.json
+```
+
+It needs the Mac App Store provisioning profile at `src-tauri/appstore/embedded.provisionprofile` and an Apple Distribution certificate.
+
 ### Project layout
 
 ```
@@ -74,7 +82,7 @@ src-tauri/src/
   spotify.rs      Spotify sign-in and Web API
   state.rs        app state, following playback, saving the current song
   updates.rs      checking for, downloading and installing new versions
-  store.rs        the Microsoft Store edition (MSIX package)
+  store.rs        the store editions (Microsoft Store, Mac App Store)
   media_watch.rs  instant song-change signals from the system
   windows.rs      window creation and placement
   history.rs      the songs saved with Tini

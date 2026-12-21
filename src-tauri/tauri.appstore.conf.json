@@ -1,0 +1,16 @@
+{
+  "app": {
+    "macOSPrivateApi": false
+  },
+  "bundle": {
+    "targets": ["app"],
+    "createUpdaterArtifacts": false,
+    "macOS": {
+      "entitlements": "./appstore/Entitlements.plist",
+      "minimumSystemVersion": "13.0",
+      "files": {
+        "embedded.provisionprofile": "./appstore/embedded.provisionprofile"
+      }
+    }
+  }
+}

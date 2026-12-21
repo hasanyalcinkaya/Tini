@@ -537,7 +537,10 @@ function panel(title: string, text: (Node | string)[], button?: HTMLElement) {
 
 /** Updates: what Tini knows about a newer version, and the button for it. */
 function updatesPanel() {
-  if (snap.store) return panel("Updates", ["The Microsoft Store keeps Tini up to date."]);
+  if (snap.store) {
+    const store = snap.os === "macos" ? "The App Store" : "The Microsoft Store";
+    return panel("Updates", [`${store} keeps Tini up to date.`]);
+  }
   let text: (Node | string)[];
   let label = "Check";
   let busy = false;
@@ -577,6 +580,7 @@ function updatesPanel() {
 }
 
 function aboutTab() {
+  const appStore = snap.store && snap.os === "macos";
   const support = el("button", { class: "button primary", innerHTML: icons.heart });
   support.append("Support");
   support.onclick = () => openUrl(SUPPORT_URL).catch(() => {});
@@ -595,7 +599,10 @@ function aboutTab() {
       el(
         "div",
         { class: "panels" },
-        panel("Like Tini?", ["It's free and open source."], support),
+        // The App Store doesn't allow links to outside payments.
+        appStore
+          ? panel("Like Tini?", ["It's free and open source. A rating on the App Store helps a lot."])
+          : panel("Like Tini?", ["It's free and open source."], support),
         updatesPanel(),
       ),
     ),

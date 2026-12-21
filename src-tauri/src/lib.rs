@@ -45,7 +45,8 @@ struct Snapshot {
     os: &'static str,
     /// The shortcut the reset button goes back to.
     default_hotkey: &'static str,
-    /// The Microsoft Store edition, which the Store keeps up to date.
+    /// A store edition (Microsoft Store or Mac App Store), which the store
+    /// keeps up to date.
     store: bool,
 }
 
@@ -77,7 +78,7 @@ async fn get_state(app: AppHandle, state: State<'_, AppState>) -> Result<Snapsho
         now: state.now.lock().unwrap().clone(),
         os: std::env::consts::OS,
         default_hotkey: config::DEFAULT_HOTKEY,
-        store: store::is_packaged(),
+        store: store::is_store_edition(),
     })
 }
 
@@ -410,10 +411,13 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // The Mac App Store edition has no updater: the App Store updates it.
+    #[cfg(not(feature = "app-store"))]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    builder
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_settings(app)))
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(updates::Updates::default())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
@@ -481,8 +485,8 @@ pub fn run() {
             }
             let watcher = handle.clone();
             media_watch::start(move || watcher.state::<AppState>().nudge());
-            // The Store keeps its edition up to date.
-            if !store::is_packaged() {
+            // The store keeps its edition up to date.
+            if !store::is_store_edition() {
                 updates::start(&handle);
             }
             state::start_poller(handle);
