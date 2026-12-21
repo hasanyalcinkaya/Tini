@@ -1,6 +1,6 @@
 [package]
 name = "tini"
-version = "0.3.4"
+version = "0.3.5"
 description = "Save the song you're hearing with one shortcut"
 license = "MIT"
 edition = "2021"

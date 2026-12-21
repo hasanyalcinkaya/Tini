@@ -2,6 +2,10 @@
 
 What changed in each version of Tini, newest first.
 
+## 0.3.5
+
+- macOS: Tini is signed and notarized by Apple. It opens without the "Apple could not verify" warning, wherever you downloaded it from.
+
 ## 0.3.4
 
 - Saving to **Tini Picks** checks that the playlist is still there. If you deleted it, Tini makes a new one; if you renamed it, Tini keeps using it.

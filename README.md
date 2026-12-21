@@ -25,12 +25,9 @@ A song you like comes on in a mix. Press one shortcut and Tini saves it to a pla
 
 Get the latest version from the [Releases](../../releases) page: the `.exe` installer for Windows, the `.dmg` for Mac (Apple Silicon and Intel).
 
-Tini isn't code-signed yet, so the first time you open it:
+The Mac app is signed and notarized by Apple, so it opens like any other app.
 
-- **Windows:** SmartScreen shows a warning. Choose **More info**, then **Run anyway**.
-- **macOS:** macOS says it can't check the app. Open **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
-
-Download Tini from the Releases page itself. A copy passed along through a messaging app or AirDrop can be blocked by macOS for good, with no **Open Anyway** button.
+The Windows installer isn't code-signed yet, so SmartScreen shows a warning the first time. Choose **More info**, then **Run anyway**.
 
 ## Connecting Spotify
 
@@ -58,9 +55,11 @@ To build an installer for the machine you're on:
 npm run tauri build
 ```
 
-Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.4` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
+Every push runs the checks and tests on GitHub Actions. Pushing a version tag such as `v0.3.5` builds the Windows and macOS installers and publishes them as a release. To release a new version, bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then tag and push.
 
 Updates are signed. The release build needs the signing key in the repository secret `TAURI_SIGNING_PRIVATE_KEY`; the matching public key is in `src-tauri/tauri.conf.json`. To build an installer yourself without the key, set `"createUpdaterArtifacts": false` in that file.
+
+The Mac app is signed with a Developer ID certificate and notarized. The release build reads the certificate from the secrets `APPLE_CERTIFICATE` (the `.p12`, base64), `APPLE_CERTIFICATE_PASSWORD` and `APPLE_SIGNING_IDENTITY`, and the App Store Connect API key from `APPLE_API_ISSUER`, `APPLE_API_KEY` (the key ID) and `APPLE_API_PRIVATE_KEY` (the `.p8` file's contents). Without them, a Mac build is signed ad hoc.
 
 ### Project layout
 
@@ -89,7 +88,7 @@ Implement `MusicService` (`src-tauri/src/service.rs`) in a new module, such as `
 - YouTube Music and Apple Music.
 - More than one shortcut, each saving to a different playlist.
 - Keep the sign-in in the system keychain.
-- Code signing on both platforms.
+- Code signing on Windows.
 
 ## Support
 
