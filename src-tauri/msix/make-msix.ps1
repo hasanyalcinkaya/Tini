@@ -33,6 +33,12 @@ Set-Content (Join-Path $layout "AppxManifest.xml") $manifest -Encoding utf8
 Push-Location $out
 & "$bin\makepri.exe" createconfig /cf priconfig.xml /dq en-US /o
 if ($LASTEXITCODE) { throw "makepri createconfig failed" }
+# One resources.pri for every scale: drop the split into per-scale files,
+# which only resource packs use.
+$config = [xml](Get-Content priconfig.xml)
+$packaging = $config.SelectSingleNode("//packaging")
+if ($packaging) { [void]$packaging.ParentNode.RemoveChild($packaging) }
+$config.Save((Join-Path $out "priconfig.xml"))
 & "$bin\makepri.exe" new /pr $layout /cf priconfig.xml /mn (Join-Path $layout "AppxManifest.xml") /of (Join-Path $layout "resources.pri") /o
 if ($LASTEXITCODE) { throw "makepri new failed" }
 Pop-Location
